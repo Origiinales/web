@@ -29,16 +29,14 @@ export default defineEventHandler(async (event) => {
   const data = orderFromSession(session)
   const order = data && await createOrder(useDb(), data)
   if (order) {
-    try {
-      const { notifyEmail } = await getSettings(useDb())
-      const adminUrl = `${useRuntimeConfig().siteUrl}/admin/pedidos/${order.id}`
-      await Promise.all([
-        sendMail({ to: order.customerEmail, ...orderReceivedEmail(order) }),
-        sendMail({ to: notifyEmail, ...newOrderAdminEmail(order, adminUrl) }),
-      ])
-    }
-    catch (error) {
-      console.error('Order emails failed', error)
+    const adminUrl = `${useRuntimeConfig().siteUrl}/admin/pedidos/${order.id}`
+    const sends = [
+      async () => sendMail({ to: order.customerEmail, ...orderReceivedEmail(order) }),
+      async () => sendMail({ to: (await getSettings(useDb())).notifyEmail, ...newOrderAdminEmail(order, adminUrl) }),
+    ]
+    const results = await Promise.allSettled(sends.map(send => send()))
+    for (const r of results) {
+      if (r.status === 'rejected') console.error('Order email failed', r.reason)
     }
   }
   return { received: true }
