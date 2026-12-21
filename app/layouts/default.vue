@@ -100,6 +100,11 @@
         </div>
         <div class="mt-8 border-t border-gray-700/30 pt-8 text-center">
           <p class="text-sm text-gray-400">&copy; {{ new Date().getFullYear() }} Origiinales. Todos los derechos reservados.</p>
+          <ul class="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <li v-for="link in legalLinks" :key="link.to">
+              <NuxtLink :to="link.to" class="text-gray-400 hover:text-brand-gold transition-colors text-sm">{{ link.text }}</NuxtLink>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>
@@ -118,5 +123,12 @@ const links = [
   { text: 'Tienda', to: '/tienda' },
   { text: 'Servicios', to: '/servicios' },
   { text: 'Contacto', to: '/contacto' }
+]
+
+const legalLinks = [
+  { text: 'Aviso legal', to: '/legal/aviso-legal' },
+  { text: 'Privacidad', to: '/legal/privacidad' },
+  { text: 'Cookies', to: '/legal/cookies' },
+  { text: 'Condiciones de venta', to: '/legal/condiciones-de-venta' }
 ]
 </script>
