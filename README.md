@@ -1,156 +1,55 @@
-# 🌸 Origiinales
+# Origiinales
 
-**Origiinales** es una tienda online de productos personalizados para eventos, construida con tecnologías modernas para ofrecer una experiencia de usuario premium y fluida.
+Tienda online de productos personalizados para eventos. Nuxt 4 + Tailwind 4 + TypeScript, desplegada en Netlify.
 
-## ✨ Características
+## Arquitectura
 
-- 🛍️ **Tienda de productos personalizados** - Catálogo de productos con opciones de personalización
-- 🎨 **Diseño elegante y moderno** - Interfaz premium con paleta de colores suaves (rosa, lila, menta) y detalles dorados
-- 🛒 **Integración con Snipcart** - Carrito de compras completo sin necesidad de backend propio
-- 📱 **Diseño responsive** - Optimizado para todos los dispositivos
-- 💬 **Contacto directo** - Formulario de contacto integrado con Netlify Forms y enlace directo a WhatsApp
-- ⚡ **Rendimiento optimizado** - Generación estática para tiempos de carga ultrarrápidos
+- **Catálogo y pedidos**: Netlify Database (Postgres) con Drizzle.
+- **Fotos**: Netlify Blobs, servidas con Netlify Image CDN.
+- **Pago**: Stripe Checkout; los pedidos se crean desde el webhook.
+- **Panel `/admin`**: login con Google (nuxt-auth-utils), productos, categorías, pedidos, devoluciones, descuentos y ajustes.
+- **Emails**: SMTP (Nodemailer) con la cuenta de Google de la tienda.
 
-## 🛠️ Stack Tecnológico
+`nuxt-auth-utils` está fijado en 0.5.28 hasta que se use Nuxt >= 4.6.
 
-- **Framework**: [Nuxt 4](https://nuxt.com/) - Framework Vue.js de última generación
-- **UI/Styling**: [Tailwind CSS v4](https://tailwindcss.com/) - Framework CSS utility-first
-- **E-commerce**: [Snipcart](https://snipcart.com/) - Plataforma de carrito de compras
-- **Lenguaje**: TypeScript
-- **Package Manager**: pnpm
-- **Deployment**: Netlify (recomendado)
+## Arrancar en local
 
-## 📁 Estructura del Proyecto
-
-```
-origiinales-web/
-├── app/
-│   ├── assets/
-│   │   └── css/
-│   │       └── main.css          # Estilos globales y tema personalizado
-│   ├── components/
-│   │   ├── ProductButton.vue     # Botón de compra con Snipcart
-│   │   └── ProductDetail.vue     # Componente de detalle de producto
-│   ├── layouts/
-│   │   └── default.vue           # Layout principal con Navbar y Footer
-│   ├── pages/
-│   │   ├── index.vue             # Página de inicio
-│   │   ├── contacto.vue          # Página de contacto
-│   │   └── tienda/
-│   │       ├── index.vue         # Catálogo de productos
-│   │       └── [slug].vue        # Página de detalle de producto
-│   └── app.vue                   # Componente raíz
-├── public/
-│   ├── logo_sin_fondo.png        # Logo de la marca
-│   └── robots.txt
-├── nuxt.config.ts                # Configuración de Nuxt
-├── package.json
-└── README.md
-```
-
-## 🚀 Instalación y Desarrollo
-
-### Requisitos Previos
-
-- Node.js 18+
-- pnpm (recomendado) o npm
-
-### Instalación
+Requiere `netlify-cli` y `stripe` CLI, con el sitio de Netlify enlazado.
 
 ```bash
-# Clonar el repositorio
-git clone <tu-repositorio>
-cd origiinales-web
-
-# Instalar dependencias
 pnpm install
+cp .env.example .env   # rellenar las variables
+netlify dev            # http://localhost:8888
+stripe listen --forward-to localhost:8888/api/stripe/webhook
 ```
 
-### Variables de Entorno
+`stripe listen` imprime el `whsec_...` que va en `NUXT_STRIPE_WEBHOOK_SECRET`. Todas las variables están documentadas en `.env.example`.
 
-Crea un archivo `.env` en la raíz del proyecto:
-
-```env
-NUXT_PUBLIC_SNIPCART_KEY=tu_clave_publica_de_snipcart
-```
-
-> **Nota**: Obtén tu clave de Snipcart en [snipcart.com](https://snipcart.com/)
-
-### Comandos Disponibles
+## Comandos
 
 ```bash
-# Desarrollo local (http://localhost:3000)
-pnpm dev
-
-# Compilar para producción
+pnpm test
+pnpm typecheck
+pnpm lint
 pnpm build
-
-# Generar sitio estático
-pnpm generate
-
-# Previsualizar build de producción
-pnpm preview
 ```
 
-## 🎨 Paleta de Colores
+## Migraciones de base de datos
 
-El proyecto utiliza una paleta de colores personalizada definida en `app/assets/css/main.css`:
+Tras cambiar `server/db/schema.ts`, `pnpm db:generate`. Netlify aplica las migraciones al desplegar: no hacer push ni migrate a mano. El seed de `settings` está añadido a mano en la migración inicial; los seeds nuevos también van a mano.
 
-- **Gris Oscuro** (`--color-brand-dark`): `#3C3C3C` - Textos y logo
-- **Dorado** (`--color-brand-gold`): `#C4A661` - Detalles y acentos
-- **Rosa Suave** (`--color-brand-pink`): `#F9EAEA` - Fondos acuarela
-- **Lila Suave** (`--color-brand-lilac`): `#F0EEF8` - Fondos acuarela
-- **Menta Suave** (`--color-brand-mint`): `#F3F8F3` - Fondos acuarela
+## Migración desde Contentful
 
-### Tipografía
-
-- **Títulos**: Playfair Display (serif) - Elegante y sofisticado
-- **Cuerpo**: Inter (sans-serif) - Limpio y legible
-
-## 🛒 Configuración de Snipcart
-
-El proyecto está configurado para usar Snipcart v3. Para añadir productos:
-
-1. Define los productos en tus páginas usando el componente `ProductButton`
-2. Asegúrate de incluir todos los atributos requeridos:
-   - `data-item-id`: ID único del producto
-   - `data-item-price`: Precio del producto
-   - `data-item-name`: Nombre del producto
-   - `data-item-url`: URL del producto
-
-Ejemplo:
-
-```vue
-<ProductButton
-  :id="producto.id"
-  :name="producto.name"
-  :price="producto.price"
-  :url="`/tienda/${producto.slug}`"
-/>
+```bash
+pnpm migrate:contentful
 ```
 
-## 📦 Deployment
+Necesita `NETLIFY_DB_URL`, `NETLIFY_SITE_ID`, `NETLIFY_AUTH_TOKEN` y las variables `NUXT_CONTENTFUL_*` (solo para este script). Volver a ejecutarla sobrescribe los campos de los productos con los de Contentful: ejecutarla solo antes del lanzamiento.
 
-### Netlify (Recomendado)
+## Dar acceso al panel a otra cuenta
 
-1. Conecta tu repositorio a Netlify
-2. Configura las variables de entorno:
-   - `NUXT_PUBLIC_SNIPCART_KEY`
-3. Build command: `pnpm generate`
-4. Publish directory: `.output/public`
+Añadir su email de Google a `NUXT_ADMIN_EMAILS` (separados por comas) en las variables de entorno de Netlify y volver a desplegar.
 
-### Otras Plataformas
+## Apertura
 
-El proyecto puede desplegarse en cualquier plataforma que soporte sitios estáticos (Vercel, Cloudflare Pages, etc.)
-
-## 📝 Licencia
-
-Este proyecto es privado y propietario.
-
-## 🤝 Contacto
-
-Para consultas sobre productos personalizados, visita la [página de contacto](https://tudominio.com/contacto).
-
----
-
-Hecho con 💛 por Origiinales
+Ver `docs/apertura.md`.
