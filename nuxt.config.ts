@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+  nitro: { preset: 'netlify' },
   devtools: { enabled: true },
   modules: ['@nuxt/eslint'],
   css: ['~/assets/css/main.css'],
@@ -31,6 +32,11 @@ export default defineNuxtConfig({
     }
   },
   runtimeConfig: {
+    siteUrl: '',
+    adminEmails: '',
+    stripeSecretKey: '',
+    stripeWebhookSecret: '',
+    smtp: { host: '', port: '', user: '', pass: '', from: '' },
     public: {
       snipcartKey: process.env.NUXT_PUBLIC_SNIPCART_KEY || '',
       contentfulSpaceId: process.env.NUXT_CONTENTFUL_SPACE_ID || '',
