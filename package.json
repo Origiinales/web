@@ -24,6 +24,7 @@
     "eslint": "^9.39.2",
     "nodemailer": "^10.6.8",
     "nuxt": "^4.2.2",
+    "nuxt-auth-utils": "0.5.28",
     "stripe": "^23.4.0",
     "tailwindcss": "^4.1.18",
     "vue": "^3.5.26",
