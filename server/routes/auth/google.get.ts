@@ -1,6 +1,6 @@
 import { parseAdminEmails } from '../../lib/admin-access'
 
-export default defineOAuthGoogleEventHandler({
+const googleHandler = defineOAuthGoogleEventHandler({
   async onSuccess(event, { user }) {
     const email = typeof user.email === 'string' ? user.email.toLowerCase() : ''
     const allowed = parseAdminEmails(useRuntimeConfig(event).adminEmails)
@@ -13,4 +13,9 @@ export default defineOAuthGoogleEventHandler({
   onError(event) {
     return sendRedirect(event, '/admin/login?error=1')
   },
+})
+
+export default defineEventHandler((event) => {
+  if (getQuery(event).error) return sendRedirect(event, '/admin/login?error=1')
+  return googleHandler(event)
 })

@@ -15,4 +15,9 @@ describe('admin access', () => {
     expect(adminAccess('/api/admin/orders', 'OrigiinalCreaciones@gmail.com', allowed)).toBe('allow')
     expect(adminAccess('/api/administrar', null, allowed)).toBe('public')
   })
+
+  it('grants nobody access when the allowlist is empty', () => {
+    expect(parseAdminEmails('')).toEqual([])
+    expect(adminAccess('/api/admin/x', 'a@b.c', [])).toBe('forbidden')
+  })
 })
