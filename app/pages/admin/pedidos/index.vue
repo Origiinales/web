@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { OrderStatus } from '../../../../shared/utils/orders'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 

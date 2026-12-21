@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { formatPrice } from '../../../../shared/utils/money'
-import { imageUrl } from '../../../../shared/utils/images'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 

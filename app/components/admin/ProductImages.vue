@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { imageUrl } from '../../../shared/utils/images'
 
 type Image = { id: number, blobKey: string }
 

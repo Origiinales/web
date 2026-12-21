@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { formatPrice, parseEuros } from '../../../shared/utils/money'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 

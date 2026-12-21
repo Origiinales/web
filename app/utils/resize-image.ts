@@ -1,5 +1,3 @@
-import { fitWithin } from '../../shared/utils/images'
-
 const MAX_SIDE = 2000
 const PNG_LIMIT = 5 * 1024 * 1024
 
