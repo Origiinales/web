@@ -6,5 +6,5 @@ export default defineEventHandler(async (event) => {
   if (!image) throw createError({ statusCode: 404 })
   setHeader(event, 'Content-Type', image.contentType)
   setHeader(event, 'Cache-Control', 'public, max-age=31536000, immutable')
-  return image.data
+  return new Uint8Array(image.data)
 })
