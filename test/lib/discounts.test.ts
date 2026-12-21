@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type Stripe from 'stripe'
 import { createDiscount, DiscountError, discountInputSchema, setDiscountActive, toDiscountView, toStripeParams } from '../../server/lib/discounts'
 
@@ -25,6 +25,7 @@ function stub() {
 }
 
 describe('discount params', () => {
+  afterEach(() => vi.useRealTimers())
   it('builds a percent coupon', () => {
     expect(toStripeParams(input()).coupon).toEqual({ percent_off: 10, duration: 'once', name: 'BODA10' })
   })
@@ -35,7 +36,6 @@ describe('discount params', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-12-21T00:00:00Z'))
     const params = toStripeParams(input({ expiresAt: '2027-06-30T23:59:59Z', maxRedemptions: 20, minimumCents: 3000 }))
-    vi.useRealTimers()
     expect(params.promotionCode).toMatchObject({ code: 'BODA10', expires_at: 1814399999, max_redemptions: 20, restrictions: { minimum_amount: 3000, minimum_amount_currency: 'eur' } })
   })
 })
