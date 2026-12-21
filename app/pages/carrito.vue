@@ -5,6 +5,9 @@ useHead({ title: 'Carrito - Origiinales' })
 
 const route = useRoute()
 const { lines, subtotalCents, setQuantity, remove } = useCart()
+const paying = ref(false)
+const serverProblems = ref<CartProblem[]>([])
+const checkoutError = ref('')
 const { data: settings } = await useFetch('/api/settings')
 
 const cancelled = computed(() => route.query.cancelado === '1')
@@ -18,6 +21,27 @@ const problems = computed(() => {
   }]))
   return cartProblems(lines.value, rules).filter(p => p.productId !== 0)
 })
+
+const allProblems = computed(() => [...problems.value, ...serverProblems.value.filter(p => p.productId !== 0)])
+const problemIds = computed(() => new Set(allProblems.value.map(p => p.productId)))
+
+async function pay() {
+  paying.value = true
+  serverProblems.value = []
+  checkoutError.value = ''
+  try {
+    const { url } = await $fetch<{ url: string }>('/api/checkout', {
+      method: 'POST',
+      body: { lines: lines.value.map(({ productId, quantity, customization }) => ({ productId, quantity, customization })) },
+    })
+    await navigateTo(url, { external: true })
+  } catch (e) {
+    const found = (e as { data?: { data?: { problems?: CartProblem[] } } }).data?.data?.problems
+    if (found) serverProblems.value = found
+    else checkoutError.value = 'No hemos podido iniciar el pago. Inténtalo de nuevo.'
+    paying.value = false
+  }
+}
 
 const shipping = computed(() => (settings.value ? shippingCents(subtotalCents.value, settings.value) : 0))
 </script>
@@ -38,7 +62,7 @@ const shipping = computed(() => (settings.value ? shippingCents(subtotalCents.va
 
       <template v-else>
         <ul class="divide-y divide-gray-200 mb-8">
-          <li v-for="(line, index) in lines" :key="`${line.productId}-${line.customization}`" class="flex gap-4 py-4">
+          <li v-for="(line, index) in lines" :key="`${line.productId}-${line.customization}`" class="flex gap-4 py-4" :class="problemIds.has(line.productId) && 'bg-brand-pink/20 -mx-2 px-2 rounded-md'">
             <div class="w-20 h-20 shrink-0 rounded-md overflow-hidden bg-gray-50">
               <img v-if="line.image" :src="imageUrl(line.image, 160)" :alt="line.title" class="w-full h-full object-cover">
             </div>
@@ -80,9 +104,15 @@ const shipping = computed(() => (settings.value ? shippingCents(subtotalCents.va
           </li>
         </ul>
 
-        <ul v-if="problems.length" class="bg-brand-pink/40 rounded-xl p-4 mb-6 text-sm text-brand-dark space-y-1" role="alert">
-          <li v-for="problem in problems" :key="problem.productId">{{ problem.message }}</li>
+        <ul v-if="allProblems.length" class="bg-brand-pink/40 rounded-xl p-4 mb-6 text-sm text-brand-dark space-y-1" role="alert">
+          <li v-for="problem in allProblems" :key="problem.productId">
+            <template v-if="!lines.some(l => problem.message.startsWith(l.title))">
+              {{ lines.find(l => l.productId === problem.productId)?.title }}:
+            </template>
+            {{ problem.message }}
+          </li>
         </ul>
+        <p v-if="checkoutError" class="bg-brand-pink/40 rounded-xl p-4 mb-6 text-sm text-brand-dark" role="alert">{{ checkoutError }}</p>
 
         <dl class="space-y-2 mb-6 text-gray-700">
           <div class="flex justify-between"><dt>Subtotal</dt><dd>{{ formatPrice(subtotalCents) }}</dd></div>
@@ -97,9 +127,10 @@ const shipping = computed(() => (settings.value ? shippingCents(subtotalCents.va
 
         <button
           class="bg-brand-dark text-white rounded-full py-3 w-full font-medium hover:opacity-90 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          :disabled="problems.length > 0"
+          :disabled="problems.length > 0 || paying"
+          @click="pay"
         >
-          Pagar
+          {{ paying ? 'Redirigiendo…' : 'Pagar' }}
         </button>
       </template>
     </div>

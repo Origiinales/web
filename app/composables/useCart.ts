@@ -55,6 +55,7 @@ export function useCart() {
 
   function clear() {
     lines.value = []
+    loaded.value = true
     save()
   }
 
