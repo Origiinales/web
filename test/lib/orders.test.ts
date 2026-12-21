@@ -90,8 +90,8 @@ describe('updateOrder', () => {
   it('reports becameShipped only on the transition into enviado', async () => {
     const db = await createTestDb()
     const { id } = (await createOrder(db, orderFromSession(paidSession())!))!
-    expect((await updateOrder(db, id, { status: 'enviado', trackingNumber: 'T1' })).becameShipped).toBe(true)
-    const again = await updateOrder(db, id, { status: 'enviado' })
+    expect((await updateOrder(db, id, { status: 'enviado', trackingNumber: 'T1' }))!.becameShipped).toBe(true)
+    const again = (await updateOrder(db, id, { status: 'enviado' }))!
     expect(again.becameShipped).toBe(false)
     expect(again.order.trackingNumber).toBe('T1')
     const notes = await updateOrder(db, id, { internalNotes: 'hola' })

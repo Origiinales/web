@@ -23,7 +23,8 @@ const form = reactive({
   internalNotes: order.value?.internalNotes ?? '',
 })
 const refund = reactive({ amount: '', reason: '' })
-const requestId = ref(crypto.randomUUID())
+const newRequestId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(16).slice(-8)}-0000-4000-8000-${Math.random().toString(16).slice(2).padEnd(12, '0').slice(0, 12)}`)
+const requestId = ref(newRequestId())
 const busy = ref(false)
 const message = ref('')
 const notice = ref('')
@@ -64,13 +65,16 @@ async function doRefund() {
   busy.value = true
   try {
     await call(`/api/admin/orders/${route.params.id}/refunds`, { method: 'POST', body: { amountCents: cents, reason: refund.reason, requestId: requestId.value } })
-    requestId.value = crypto.randomUUID()
+    requestId.value = newRequestId()
     refund.amount = ''
     refund.reason = ''
     notice.value = 'Devolución hecha.'
     await refresh()
   } catch (e) {
     fail(e, 'No se ha podido hacer la devolución.')
+    const code = (e as { statusCode?: number }).statusCode ?? 0
+    if ((code >= 400 && code < 500) || code === 502) requestId.value = newRequestId()
+    await refresh()
   } finally {
     busy.value = false
   }
