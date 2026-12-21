@@ -1,5 +1,7 @@
 import type Stripe from 'stripe'
 import { createOrder, orderFromSession } from '../../lib/orders'
+import { newOrderAdminEmail, orderReceivedEmail } from '../../lib/emails'
+import { getSettings } from '../../lib/settings'
 
 const PAID_EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded'])
 
@@ -27,7 +29,17 @@ export default defineEventHandler(async (event) => {
   const data = orderFromSession(session)
   const order = data && await createOrder(useDb(), data)
   if (order) {
-    // Order is new: Task 9 sends the emails here (log failures, keep the 200).
+    try {
+      const { notifyEmail } = await getSettings(useDb())
+      const adminUrl = `${useRuntimeConfig().siteUrl}/admin/pedidos/${order.id}`
+      await Promise.all([
+        sendMail({ to: order.customerEmail, ...orderReceivedEmail(order) }),
+        sendMail({ to: notifyEmail, ...newOrderAdminEmail(order, adminUrl) }),
+      ])
+    }
+    catch (error) {
+      console.error('Order emails failed', error)
+    }
   }
   return { received: true }
 })

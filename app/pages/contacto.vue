@@ -1,5 +1,23 @@
 <script setup lang="ts">
 const { data: settings } = await useFetch('/api/settings')
+
+const form = reactive({ name: '', email: '', eventType: '', date: '', message: '', botField: '' })
+const status = ref<'idle' | 'sending' | 'sent' | 'error'>('idle')
+const errorMessage = ref('')
+
+async function submit() {
+  status.value = 'sending'
+  try {
+    await $fetch('/api/contact', { method: 'POST', body: form })
+    status.value = 'sent'
+  }
+  catch (e) {
+    errorMessage.value = (e as { statusCode?: number, statusMessage?: string }).statusCode === 502
+      ? (e as { statusMessage: string }).statusMessage
+      : 'Revisa los datos e inténtalo de nuevo.'
+    status.value = 'error'
+  }
+}
 </script>
 
 <template>
@@ -75,17 +93,16 @@ const { data: settings } = await useFetch('/api/settings')
 
         <!-- Columna Derecha: Formulario -->
         <div class="bg-white p-8 md:p-10 rounded-2xl shadow-xl border border-brand-lilac/50">
-          <form 
-            name="contacto" 
-            method="POST" 
-            data-netlify="true" 
-            netlify-honeypot="bot-field"
+          <p v-if="status === 'sent'" class="text-center text-brand-dark font-sans py-8" role="status">
+            ¡Mensaje enviado! Te responderé lo antes posible.
+          </p>
+          <form
+            v-else
             class="space-y-6"
+            @submit.prevent="submit"
           >
-            <!-- Netlify Hidden Inputs -->
-            <input type="hidden" name="form-name" value="contacto" >
-            <div class="hidden">
-              <input name="bot-field" >
+            <div class="hidden" aria-hidden="true">
+              <input v-model="form.botField" name="bot-field" tabindex="-1" autocomplete="off" >
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -93,7 +110,8 @@ const { data: settings } = await useFetch('/api/settings')
                 <label for="name" class="block text-sm font-medium text-gray-700 font-sans">Nombre</label>
                 <input 
                   id="name" 
-                  type="text" 
+                  v-model="form.name" 
+                  type="text"
                   name="name" 
                   required
                   class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/20 outline-none transition-all placeholder-gray-400 bg-gray-50 focus:bg-white"
@@ -105,7 +123,8 @@ const { data: settings } = await useFetch('/api/settings')
                 <label for="email" class="block text-sm font-medium text-gray-700 font-sans">Email</label>
                 <input 
                   id="email" 
-                  type="email" 
+                  v-model="form.email" 
+                  type="email"
                   name="email" 
                   required
                   class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/20 outline-none transition-all placeholder-gray-400 bg-gray-50 focus:bg-white"
@@ -120,10 +139,11 @@ const { data: settings } = await useFetch('/api/settings')
                 <div class="relative">
                   <select 
                     id="event-type" 
+                    v-model="form.eventType"
                     name="event-type"
                     class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/20 outline-none transition-all appearance-none bg-gray-50 focus:bg-white"
                   >
-                    <option value="" disabled selected>Selecciona una opción</option>
+                    <option value="" disabled>Selecciona una opción</option>
                     <option value="Boda">Boda</option>
                     <option value="Bautizo">Bautizo</option>
                     <option value="Comunión">Comunión</option>
@@ -142,7 +162,8 @@ const { data: settings } = await useFetch('/api/settings')
                 <label for="date" class="block text-sm font-medium text-gray-700 font-sans">Fecha del evento</label>
                 <input 
                   id="date" 
-                  type="date" 
+                  v-model="form.date" 
+                  type="date"
                   name="date"
                   class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/20 outline-none transition-all bg-gray-50 focus:bg-white text-gray-600"
                 >
@@ -153,6 +174,7 @@ const { data: settings } = await useFetch('/api/settings')
               <label for="message" class="block text-sm font-medium text-gray-700 font-sans">Cuéntame más</label>
               <textarea 
                 id="message" 
+                v-model="form.message"
                 name="message" 
                 rows="4" 
                 class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/20 outline-none transition-all placeholder-gray-400 bg-gray-50 focus:bg-white resize-none"
@@ -160,11 +182,16 @@ const { data: settings } = await useFetch('/api/settings')
               />
             </div>
 
+            <p v-if="status === 'error'" class="text-red-600 text-sm font-sans" role="alert">
+              {{ errorMessage }}
+            </p>
+
             <button 
               type="submit"
+              :disabled="status === 'sending'"
               class="w-full bg-brand-dark hover:bg-opacity-90 text-white font-medium py-4 px-6 rounded-xl transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Solicitar Presupuesto</span>
+              <span>{{ status === 'sending' ? 'Enviando...' : 'Solicitar Presupuesto' }}</span>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
