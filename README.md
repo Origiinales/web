@@ -10,8 +10,6 @@ Tienda online de productos personalizados para eventos. Nuxt 4 + Tailwind 4 + Ty
 - **Panel `/admin`**: login con Google (nuxt-auth-utils), productos, categorías, pedidos, devoluciones, descuentos y ajustes.
 - **Emails**: SMTP (Nodemailer) con la cuenta de Google de la tienda.
 
-`nuxt-auth-utils` está fijado en 0.5.28 hasta que se use Nuxt >= 4.6.
-
 ## Arrancar en local
 
 Requiere `netlify-cli` y `stripe` CLI, con el sitio de Netlify enlazado.
