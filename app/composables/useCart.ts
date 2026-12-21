@@ -1,0 +1,53 @@
+import { computed, watch } from 'vue'
+import type { PublicProduct } from '#shared/types/store'
+
+const STORAGE_KEY = 'origiinales-cart'
+
+export function useCart() {
+  const lines = useState<CartLine[]>('cart', () => [])
+  const loaded = useState('cart-loaded', () => false)
+
+  const count = computed(() => lines.value.reduce((n, l) => n + l.quantity, 0))
+  const subtotalCents = computed(() => lines.value.reduce((n, l) => n + l.quantity * l.priceCents, 0))
+
+  function load() {
+    if (loaded.value) return
+    lines.value = parseStoredCart(localStorage.getItem(STORAGE_KEY))
+    loaded.value = true
+    watch(lines, v => localStorage.setItem(STORAGE_KEY, JSON.stringify(v)), { deep: true })
+  }
+
+  function quantityOf(productId: number) {
+    return lines.value.filter(l => l.productId === productId).reduce((n, l) => n + l.quantity, 0)
+  }
+
+  function add(product: PublicProduct, quantity: number, customization: string) {
+    lines.value = addLine(lines.value, {
+      productId: product.id,
+      quantity,
+      customization,
+      slug: product.slug,
+      title: product.title,
+      priceCents: product.priceCents,
+      image: product.images[0] ?? null,
+      minQuantity: product.minQuantity,
+      maxQuantity: product.maxQuantity,
+      isCustomizable: product.isCustomizable,
+    })
+  }
+
+  function setQuantity(index: number, quantity: number) {
+    const line = lines.value[index]
+    if (line && Number.isInteger(quantity) && quantity > 0) line.quantity = quantity
+  }
+
+  function remove(index: number) {
+    lines.value = lines.value.filter((_, i) => i !== index)
+  }
+
+  function clear() {
+    lines.value = []
+  }
+
+  return { lines, count, subtotalCents, load, quantityOf, add, setQuantity, remove, clear }
+}

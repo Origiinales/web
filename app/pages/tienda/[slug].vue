@@ -1,12 +1,20 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 const route = useRoute()
 const slug = route.params.slug as string
-const url = useRequestURL()
+const { quantityOf, add } = useCart()
 
-const { data: product } = await useFetch(`/api/products/${slug}`)
+const { data: product, error } = await useFetch(`/api/products/${slug}`)
 const { data: settings } = await useFetch('/api/settings')
+
+if (error.value) {
+  const statusCode = error.value.statusCode ?? 500
+  throw createError({
+    statusCode,
+    statusMessage: statusCode === 404 ? 'Producto no encontrado' : error.value.statusMessage
+  })
+}
 
 if (!product.value) {
   throw createError({ statusCode: 404, statusMessage: 'Producto no encontrado' })
@@ -26,35 +34,41 @@ const selectedImage = ref(product.value.images[0] ?? '')
 const customName = ref('')
 
 // ─── Cantidad ──────────────────────────────────────────────────────────────
-const quantity = ref(product.value.minQuantity)
+const range = computed(() => addableRange(product.value!, quantityOf(product.value!.id)))
+const quantity = ref(range.value.min)
+const added = ref(false)
+
+watch(range, (r) => {
+  quantity.value = Math.max(r.min, Math.min(quantity.value, r.max ?? Infinity))
+})
+
+const atMax = computed(() => range.value.max !== null && quantity.value >= range.value.max)
+const canAdd = computed(() => range.value.max !== 0 && !(product.value!.isCustomizable && !customName.value.trim()))
 
 function decreaseQuantity() {
-  if (quantity.value > product.value!.minQuantity) {
-    quantity.value--
-  }
+  if (quantity.value > range.value.min) quantity.value--
 }
 
 function increaseQuantity() {
-  if (product.value!.maxQuantity !== null && quantity.value >= product.value!.maxQuantity) {
-    return
-  }
-  quantity.value++
+  if (!atMax.value) quantity.value++
+}
+
+function addToCart() {
+  if (!canAdd.value) return
+  add(product.value!, quantity.value, customName.value)
+  customName.value = ''
+  added.value = true
 }
 
 // ─── WhatsApp volumen ──────────────────────────────────────────────────────
-const showWhatsAppNotice = computed(() => {
-  return (
-    product.value!.maxQuantity !== null &&
-    quantity.value === product.value!.maxQuantity
-  )
-})
+const showWhatsAppNotice = computed(() => range.value.max === 0 || quantity.value === range.value.max)
 
 const whatsappLink = computed(() => {
   const text = encodeURIComponent(
     `Hola, me interesa pedir gran volumen del producto ${product.value!.title}`
   )
   const number = settings.value?.whatsappNumber
-  return number ? `https://wa.me/${number}?text=${text}` : '/contacto'
+  return number ? `https://wa.me/${number}?text=${text}` : null
 })
 </script>
 
@@ -142,8 +156,9 @@ const whatsappLink = computed(() => {
             <div class="flex items-center border border-gray-200 rounded-full overflow-hidden">
               <button
                 class="px-4 py-2 text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer font-medium"
-                :disabled="quantity <= product.minQuantity"
-                :class="{ 'opacity-40 cursor-not-allowed': quantity <= product.minQuantity }"
+                :disabled="quantity <= range.min"
+                :class="{ 'opacity-40 cursor-not-allowed': quantity <= range.min }"
+                aria-label="Reducir cantidad"
                 @click="decreaseQuantity"
               >
                 −
@@ -151,8 +166,9 @@ const whatsappLink = computed(() => {
               <span class="px-4 py-2 text-brand-dark font-semibold min-w-8 text-center">{{ quantity }}</span>
               <button
                 class="px-4 py-2 text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer font-medium"
-                :disabled="product.maxQuantity !== null && quantity >= product.maxQuantity"
-                :class="{ 'opacity-40 cursor-not-allowed': product.maxQuantity !== null && quantity >= product.maxQuantity }"
+                :disabled="atMax"
+                :class="{ 'opacity-40 cursor-not-allowed': atMax }"
+                aria-label="Aumentar cantidad"
                 @click="increaseQuantity"
               >
                 +
@@ -171,6 +187,7 @@ const whatsappLink = computed(() => {
                 Contáctanos para un presupuesto personalizado.
               </p>
               <a
+                v-if="whatsappLink"
                 :href="whatsappLink"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -182,33 +199,37 @@ const whatsappLink = computed(() => {
                 </svg>
                 Solicitar presupuesto por volumen
               </a>
+              <NuxtLink
+                v-else
+                to="/contacto"
+                class="inline-flex items-center gap-2 border border-brand-gold text-brand-dark text-sm font-medium px-4 py-2 rounded-full hover:bg-brand-gold hover:text-white transition-all duration-200"
+              >
+                Solicitar presupuesto por volumen
+              </NuxtLink>
             </div>
           </Transition>
 
-          <!-- ── Botón Snipcart ─────────────────────────────────── -->
           <button
-            class="snipcart-add-item bg-brand-dark text-white rounded-full py-3 w-full font-medium hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl active:scale-[0.99] cursor-pointer mt-auto"
-            :disabled="product.isCustomizable && !customName"
-            :class="{ 'opacity-50 cursor-not-allowed': product.isCustomizable && !customName }"
-            :data-item-id="product.id"
-            :data-item-price="(product.priceCents / 100).toFixed(2)"
-            :data-item-url="url.href"
-            :data-item-name="product.title"
-            :data-item-image="product.images[0] ? imageUrl(product.images[0]) : undefined"
-            :data-item-quantity="quantity"
-            :data-item-min-quantity="product.minQuantity"
-            :data-item-max-quantity="product.maxQuantity ?? undefined"
-            :data-item-custom1-name="product.isCustomizable ? 'Personalización' : undefined"
-            :data-item-custom1-type="product.isCustomizable ? 'text' : undefined"
-            :data-item-custom1-value="product.isCustomizable ? customName : undefined"
+            class="bg-brand-dark text-white rounded-full py-3 w-full font-medium hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl active:scale-[0.99] cursor-pointer mt-auto"
+            :disabled="!canAdd"
+            :class="{ 'opacity-50 cursor-not-allowed': !canAdd }"
+            @click="addToCart"
           >
-            <span v-if="product.isCustomizable && !customName">
+            <span v-if="range.max === 0">
+              Ya tienes el máximo en el carrito
+            </span>
+            <span v-else-if="product.isCustomizable && !customName.trim()">
               Introduce un nombre para añadir
             </span>
             <span v-else>
-              Añadir al carrito — {{ formatPrice(product.priceCents) }}
+              Añadir al carrito — {{ formatPrice(product.priceCents * quantity) }}
             </span>
           </button>
+
+          <p v-if="added" class="text-sm text-center text-brand-dark mt-3" role="status">
+            Añadido al carrito.
+            <NuxtLink to="/carrito" class="underline text-brand-gold">Ver carrito</NuxtLink>
+          </p>
 
           <p v-if="settings" class="text-xs text-center text-gray-400 mt-4">
             Envío gratuito en pedidos desde {{ formatPrice(settings.freeShippingThresholdCents) }}
