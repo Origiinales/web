@@ -1,5 +1,9 @@
 import { getDatabase } from '@netlify/database'
+import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { getStore } from '@netlify/blobs'
+import { BlobsServer } from '@netlify/blobs/server'
 import { createClient } from 'contentful'
 import { drizzle } from 'drizzle-orm/netlify-db'
 import { eq, sql } from 'drizzle-orm'
@@ -30,8 +34,21 @@ async function fetchAll(contentType: string): Promise<ContentfulEntry[]> {
   }
 }
 
+async function localStore() {
+  const netlifyDir = resolve(import.meta.dirname, '../.netlify')
+  // shortcut: reads netlify-cli's own state file; revisit if a CLI update moves the local database URL
+  const state = JSON.parse(readFileSync(resolve(netlifyDir, 'state.json'), 'utf8')) as { siteId?: string, dbConnectionString?: string }
+  if (!state.dbConnectionString) throw new Error('Arranca netlify dev antes de migrar en local')
+  process.env.NETLIFY_DB_URL = state.dbConnectionString
+  const token = randomUUID()
+  const { port } = await new BlobsServer({ directory: resolve(netlifyDir, 'blobs-serve'), token }).start()
+  return getStore({ name: IMAGE_STORE, siteID: state.siteId ?? 'unlinked', token, apiURL: `http://localhost:${port}` })
+}
+
+const store = process.argv.includes('--local')
+  ? await localStore()
+  : getStore({ name: IMAGE_STORE, siteID: env('NETLIFY_SITE_ID'), token: env('NETLIFY_AUTH_TOKEN') })
 const db = drizzle({ client: getDatabase(), schema })
-const store = getStore({ name: IMAGE_STORE, siteID: env('NETLIFY_SITE_ID'), token: env('NETLIFY_AUTH_TOKEN') })
 
 const categoryEntries = await fetchAll('categoria')
 for (const [position, entry] of categoryEntries.entries()) {

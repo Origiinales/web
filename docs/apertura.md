@@ -9,7 +9,7 @@
 - [ ] Node 24 en Netlify: lo fija `.nvmrc` para la compilación y las funciones. Comprueba que no exista la variable `AWS_LAMBDA_JS_RUNTIME`, que cambiaría la versión de las funciones.
 - [ ] Desplegar y comprobar que las migraciones de `netlify/database/migrations` se aplican, incluido el seed de ajustes.
 - [ ] Con `netlify dev` o desplegado, `/.netlify/images?url=/img/<clave>&w=200` redimensiona una foto real.
-- [ ] `pnpm migrate:contentful` contra la base de desarrollo (`NETLIFY_DB_URL`, `NETLIFY_SITE_ID`, `NETLIFY_AUTH_TOKEN`); una segunda ejecución imprime 0 fotos nuevas.
+- [ ] Revisar en local el catálogo migrado (`pnpm migrate:contentful --local`, ver README): textos, precios, categorías y fotos.
 
 ### Stripe
 
