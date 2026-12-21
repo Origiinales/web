@@ -1,4 +1,4 @@
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import type { PublicProduct } from '#shared/types/store'
 
 const STORAGE_KEY = 'origiinales-cart'
@@ -14,7 +14,10 @@ export function useCart() {
     if (loaded.value) return
     lines.value = parseStoredCart(localStorage.getItem(STORAGE_KEY))
     loaded.value = true
-    watch(lines, v => localStorage.setItem(STORAGE_KEY, JSON.stringify(v)), { deep: true })
+  }
+
+  function save() {
+    if (loaded.value) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines.value))
   }
 
   function quantityOf(productId: number) {
@@ -34,19 +37,25 @@ export function useCart() {
       maxQuantity: product.maxQuantity,
       isCustomizable: product.isCustomizable,
     })
+    save()
   }
 
   function setQuantity(index: number, quantity: number) {
     const line = lines.value[index]
-    if (line && Number.isInteger(quantity) && quantity > 0) line.quantity = quantity
+    if (line && Number.isInteger(quantity) && quantity > 0) {
+      line.quantity = quantity
+      save()
+    }
   }
 
   function remove(index: number) {
     lines.value = lines.value.filter((_, i) => i !== index)
+    save()
   }
 
   function clear() {
     lines.value = []
+    save()
   }
 
   return { lines, count, subtotalCents, load, quantityOf, add, setQuantity, remove, clear }
