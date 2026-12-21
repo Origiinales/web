@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "migrate:contentful": "tsx scripts/migrate-contentful.ts"
   },
   "dependencies": {
     "@contentful/rich-text-html-renderer": "^17.1.6",
@@ -31,6 +32,7 @@
     "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^25.0.3",
     "drizzle-kit": "1.0.0-beta.22",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.2.1"

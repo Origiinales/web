@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { mapContentfulCategory, mapContentfulProduct } from '../../scripts/lib/contentful-map'
+
+const asset = (url: string) => ({ fields: { file: { url } } })
+const richText = (text: string) => ({
+  nodeType: 'document',
+  data: {},
+  content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: text, marks: [], data: {} }] }],
+})
+const entry = (fields: Record<string, unknown> = {}) => ({
+  sys: { id: 'x' },
+  fields: { titulo: 'T', slug: 's', precio: 1, ...fields },
+})
+
+describe('mapContentfulProduct', () => {
+  it.each([[12.9, 1290], [0.29, 29], [19.99, 1999], [2, 200]])('converts %s € to %s cents', (precio, cents) => {
+    expect(mapContentfulProduct(entry({ precio })).product.priceCents).toBe(cents)
+  })
+  it('keeps the main image first, then the gallery', () => {
+    expect(mapContentfulProduct(entry({ imagen_principal: asset('//a.jpg'), galeria_imagenes: [asset('//b.jpg')] })).imageUrls).toEqual(['https://a.jpg', 'https://b.jpg'])
+  })
+  it('renders rich text to HTML and defaults the quantities', () => {
+    const r = mapContentfulProduct(entry({ descripcion: richText('Hola') }))
+    expect(r.product.descriptionHtml).toBe('<p>Hola</p>')
+    expect(r.product).toMatchObject({ minQuantity: 1, maxQuantity: null })
+  })
+  it('returns a null category when the product has none', () => {
+    expect(mapContentfulProduct(entry()).categorySlug).toBeNull()
+  })
+  it('returns the category slug when present', () => {
+    expect(mapContentfulProduct(entry({ categoria: { fields: { slug: 'velas' } } })).categorySlug).toBe('velas')
+  })
+})
+
+describe('mapContentfulCategory', () => {
+  it('maps name and slug', () => {
+    expect(mapContentfulCategory({ sys: { id: 'c' }, fields: { nombre: 'Velas', slug: 'velas' } })).toEqual({ name: 'Velas', slug: 'velas' })
+  })
+})
