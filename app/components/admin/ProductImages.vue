@@ -13,7 +13,8 @@ const uploading = ref(false)
 const progress = ref('')
 
 function fail(e: unknown) {
-  const { statusCode, statusMessage } = e as { statusCode?: number, statusMessage?: string }
+  const statusCode = (e as { statusCode?: number }).statusCode
+  const statusMessage = serverMessage(e)
   if (statusCode === 403) message.value = 'Tu cuenta ya no tiene acceso al panel.'
   else if (statusCode === 400 || statusCode === 404) message.value = statusMessage || 'No se ha podido guardar. Inténtalo de nuevo.'
   else message.value = 'No se ha podido guardar. Inténtalo de nuevo.'
@@ -40,7 +41,8 @@ async function upload(event: Event) {
     for (const [i, file] of files.entries()) {
       progress.value = `Subiendo foto ${i + 1} de ${files.length}…`
       const body = new FormData()
-      body.append('file', file, file.name)
+      const small = await resizeImage(file)
+      body.append('file', small, small.name)
       await $fetch(base.value, { method: 'POST', body })
     }
   } catch (e) {

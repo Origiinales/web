@@ -25,8 +25,10 @@ describe('mapContentfulProduct', () => {
     expect(r.product).toMatchObject({ minQuantity: 1, maxQuantity: null })
   })
   it('sanitizes the rendered description', () => {
-    const r = mapContentfulProduct(entry({ descripcion: richText('<script>x()</script>Hola') }))
-    expect(r.product.descriptionHtml).not.toContain('<script')
+    const text = { nodeType: 'text', value: 'x', marks: [], data: {} }
+    const link = { nodeType: 'hyperlink', data: { uri: 'javascript:alert(1)' }, content: [text] }
+    const descripcion = { nodeType: 'document', data: {}, content: [{ nodeType: 'paragraph', data: {}, content: [link] }] }
+    expect(mapContentfulProduct(entry({ descripcion })).product.descriptionHtml).not.toContain('javascript:')
   })
   it('returns a null category when the product has none', () => {
     expect(mapContentfulProduct(entry()).categorySlug).toBeNull()
