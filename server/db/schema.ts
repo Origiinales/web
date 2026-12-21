@@ -57,7 +57,7 @@ export const orders = pgTable('orders', {
   discountCode: text('discount_code'),
   totalCents: integer('total_cents').notNull(),
   stripeSessionId: text('stripe_session_id').notNull().unique(),
-  stripePaymentIntentId: text('stripe_payment_intent_id').notNull(),
+  stripePaymentIntentId: text('stripe_payment_intent_id'),
   trackingNumber: text('tracking_number'),
   internalNotes: text('internal_notes').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

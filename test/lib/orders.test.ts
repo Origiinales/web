@@ -27,6 +27,10 @@ describe('orderFromSession', () => {
   it('returns null while the payment is not confirmed', () => {
     expect(orderFromSession(paidSession({ payment_status: 'unpaid' }))).toBeNull()
   })
+  it('creates an order for a zero-total checkout without payment intent', () => {
+    const r = orderFromSession(paidSession({ payment_status: 'no_payment_required', payment_intent: null, amount_total: 0 }))!
+    expect(r.order).toMatchObject({ stripePaymentIntentId: null, totalCents: 0 })
+  })
   it('accepts an unexpanded payment intent and no discount', () => {
     const r = orderFromSession(paidSession({ payment_intent: 'pi_2', discounts: [], total_details: { amount_discount: 0, amount_shipping: 0, amount_tax: 0 } }))!
     expect(r.order).toMatchObject({ stripePaymentIntentId: 'pi_2', discountCode: null, discountCents: 0 })
@@ -52,6 +56,11 @@ describe('createOrder', () => {
     expect(await createOrder(db, orderFromSession(paidSession())!)).toBeNull()
     expect(await db.select().from(orders)).toHaveLength(1)
     expect(await db.select().from(orderLines)).toHaveLength(2)
+  })
+  it('stores a zero-total order without payment intent', async () => {
+    const db = await createTestDb()
+    const created = await createOrder(db, orderFromSession(paidSession({ payment_status: 'no_payment_required', payment_intent: null }))!)
+    expect(created).toMatchObject({ stripePaymentIntentId: null })
   })
   it('keeps the order when a product was deleted after checkout', async () => {
     const db = await createTestDb()

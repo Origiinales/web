@@ -21,13 +21,14 @@ function parseProductId(value: string | undefined): number | null {
 }
 
 export function orderFromSession(session: Stripe.Checkout.Session): NewOrderWithLines | null {
-  if (session.payment_status !== 'paid') return null
+  if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') return null
 
   const email = session.customer_details?.email
-  const paymentIntentId = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id
+  const paymentIntentId = (typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id) ?? null
   const shipping = session.collected_information?.shipping_details
   const items = session.line_items
-  if (!email || !paymentIntentId || !shipping || !items || items.has_more) {
+  const missingPaymentIntent = session.payment_status === 'paid' && !paymentIntentId
+  if (!email || missingPaymentIntent || !shipping || !items || items.has_more) {
     throw new Error(`Paid checkout session ${session.id} is missing order data`)
   }
 
