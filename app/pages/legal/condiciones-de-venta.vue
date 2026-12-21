@@ -40,7 +40,7 @@ useHead({ title: 'Condiciones de venta | Origiinales' })
         </p>
         <h2>Envíos</h2>
         <ul>
-          <li>Solo se envía a España. Los envíos a Canarias, Ceuta y Melilla se estudian caso por caso: escríbenos antes de comprar.</li>
+          <li>Solo se envía a España. Envíos a Canarias, Ceuta y Melilla: <mark class="bg-yellow-200">[RELLENAR: si se atienden esos destinos y a qué precio de envío]</mark></li>
           <li>Plazo de preparación: <mark class="bg-yellow-200">[RELLENAR: plazo de preparación]</mark></li>
           <li>Plazo de envío: <mark class="bg-yellow-200">[RELLENAR: plazo de envío]</mark></li>
           <li>Transportista: <mark class="bg-yellow-200">[RELLENAR: transportista]</mark></li>

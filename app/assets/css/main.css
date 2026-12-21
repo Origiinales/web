@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @theme {
   --color-brand-dark: #3C3C3C; /* Gris oscuro para textos y el logo */
@@ -24,4 +25,12 @@
 } 
 .snipcart-modal__header { 
  font-family: var(--font-serif) !important; 
+}
+
+.prose :where(h1, h2, h3, h4) {
+  font-family: var(--font-serif);
+  color: var(--color-brand-dark);
+}
+.prose :where(a) {
+  color: var(--color-brand-gold);
 }
