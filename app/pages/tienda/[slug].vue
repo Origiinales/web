@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useProducts } from '~/composables/useProducts'
 
 const route = useRoute()
 const slug = route.params.slug as string
 const url = useRequestURL()
 
-const { fetchProductBySlug } = useProducts()
-
-const { data: product } = await useAsyncData(`product-${slug}`, () => fetchProductBySlug(slug))
+const { data: product } = await useFetch(`/api/products/${slug}`)
+const { data: settings } = await useFetch('/api/settings')
 
 if (!product.value) {
   throw createError({ statusCode: 404, statusMessage: 'Producto no encontrado' })
@@ -22,7 +20,7 @@ useHead({
 })
 
 // ─── Galería ───────────────────────────────────────────────────────────────
-const selectedImage = ref(product.value.mainImage)
+const selectedImage = ref(product.value.images[0] ?? '')
 
 // ─── Personalización ───────────────────────────────────────────────────────
 const customName = ref('')
@@ -55,7 +53,8 @@ const whatsappLink = computed(() => {
   const text = encodeURIComponent(
     `Hola, me interesa pedir gran volumen del producto ${product.value!.title}`
   )
-  return `https://wa.me/?text=${text}`
+  const number = settings.value?.whatsappNumber
+  return number ? `https://wa.me/${number}?text=${text}` : '/contacto'
 })
 </script>
 
@@ -78,16 +77,17 @@ const whatsappLink = computed(() => {
           <!-- Imagen principal -->
           <div class="aspect-4/5 rounded-xl overflow-hidden bg-gray-50 mb-4">
             <img
-              :src="selectedImage"
+              v-if="selectedImage"
+              :src="imageUrl(selectedImage, 1200)"
               :alt="product.title"
               class="w-full h-full object-cover transition-opacity duration-300"
             >
           </div>
 
           <!-- Thumbnails (si hay más de 1 imagen) -->
-          <div v-if="product.allImages.length > 1" class="flex gap-2 flex-wrap">
+          <div v-if="product.images.length > 1" class="flex gap-2 flex-wrap">
             <button
-              v-for="(img, idx) in product.allImages"
+              v-for="(img, idx) in product.images"
               :key="idx"
               class="w-16 h-16 rounded-md overflow-hidden border-2 transition-all duration-200 cursor-pointer"
               :class="selectedImage === img
@@ -95,26 +95,26 @@ const whatsappLink = computed(() => {
                 : 'border-transparent opacity-60 hover:opacity-100'"
               @click="selectedImage = img"
             >
-              <img :src="img" :alt="`${product.title} imagen ${idx + 1}`" class="w-full h-full object-cover">
+              <img :src="imageUrl(img, 160)" :alt="`${product.title} imagen ${idx + 1}`" class="w-full h-full object-cover">
             </button>
           </div>
         </div>
 
         <!-- ── Columna derecha: Info & Compra ──────────────────────────── -->
         <div class="flex flex-col">
-          <span class="text-brand-gold uppercase tracking-wider text-sm mb-2 font-medium">
-            {{ product.categorySlug }}
+          <span v-if="product.categories[0]" class="text-brand-gold uppercase tracking-wider text-sm mb-2 font-medium">
+            {{ product.categories[0].name }}
           </span>
           <h1 class="font-serif text-3xl sm:text-4xl text-brand-dark mb-4 leading-tight">
             {{ product.title }}
           </h1>
           <p class="text-2xl text-gray-600 font-sans mb-6">
-            {{ product.price.toFixed(2) }}€
+            {{ formatPrice(product.priceCents) }}
           </p>
 
           <!-- Descripción (Rich Text → HTML) -->
           <!-- eslint-disable-next-line vue/no-v-html -->
-          <div class="prose prose-stone mb-8 text-gray-600 leading-relaxed" v-html="product.description" />
+          <div class="prose prose-stone mb-8 text-gray-600 leading-relaxed" v-html="product.descriptionHtml" />
 
           <!-- ── Personalización ───────────────────────────────── -->
           <div
@@ -191,10 +191,10 @@ const whatsappLink = computed(() => {
             :disabled="product.isCustomizable && !customName"
             :class="{ 'opacity-50 cursor-not-allowed': product.isCustomizable && !customName }"
             :data-item-id="product.id"
-            :data-item-price="product.price.toFixed(2)"
+            :data-item-price="(product.priceCents / 100).toFixed(2)"
             :data-item-url="url.href"
             :data-item-name="product.title"
-            :data-item-image="product.mainImage"
+            :data-item-image="product.images[0] ? imageUrl(product.images[0]) : undefined"
             :data-item-quantity="quantity"
             :data-item-min-quantity="product.minQuantity"
             :data-item-max-quantity="product.maxQuantity ?? undefined"
@@ -206,12 +206,12 @@ const whatsappLink = computed(() => {
               Introduce un nombre para añadir
             </span>
             <span v-else>
-              Añadir al carrito — {{ product.price.toFixed(2) }}€
+              Añadir al carrito — {{ formatPrice(product.priceCents) }}
             </span>
           </button>
 
-          <p class="text-xs text-center text-gray-400 mt-4">
-            Envío gratuito en pedidos superiores a 50€
+          <p v-if="settings" class="text-xs text-center text-gray-400 mt-4">
+            Envío gratuito en pedidos desde {{ formatPrice(settings.freeShippingThresholdCents) }}
           </p>
         </div>
       </div>

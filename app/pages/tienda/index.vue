@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useProducts } from '~/composables/useProducts'
 
 useHead({
   title: 'Tienda - Origiinales',
@@ -9,11 +8,9 @@ useHead({
   ]
 })
 
-const { fetchProducts, fetchCategories } = useProducts()
-
 const [{ data: products }, { data: categories }] = await Promise.all([
-  useAsyncData('products', () => fetchProducts()),
-  useAsyncData('categories', () => fetchCategories()),
+  useFetch('/api/products'),
+  useFetch('/api/categories'),
 ])
 
 // ─── Filtros reactivos ─────────────────────────────────────────────────────
@@ -25,7 +22,7 @@ const filteredProducts = computed(() => {
 
   // Filtrar por categoría
   if (selectedCategorySlug.value !== 'todos') {
-    list = list.filter(p => p.categorySlug === selectedCategorySlug.value)
+    list = list.filter(p => p.categories.some(c => c.slug === selectedCategorySlug.value))
   }
 
   // Filtrar por búsqueda
@@ -90,7 +87,7 @@ const filteredProducts = computed(() => {
           Todos
         </button>
 
-        <!-- Categorías desde Contentful -->
+        <!-- Categorías -->
         <button
           v-for="cat in (categories ?? [])"
           :key="cat.id"
@@ -120,7 +117,8 @@ const filteredProducts = computed(() => {
             <!-- Image -->
             <div class="relative overflow-hidden rounded-lg aspect-4/5 bg-gray-50 mb-4">
               <img
-                :src="product.mainImage"
+                v-if="product.images[0]"
+                :src="imageUrl(product.images[0], 600)"
                 :alt="product.title"
                 class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-hover:opacity-95"
                 loading="lazy"
@@ -129,14 +127,14 @@ const filteredProducts = computed(() => {
 
             <!-- Product Info -->
             <div class="mt-auto">
-              <span class="text-xs text-brand-gold uppercase tracking-wider mb-1 block">
-                {{ product.categorySlug }}
+              <span v-if="product.categories[0]" class="text-xs text-brand-gold uppercase tracking-wider mb-1 block">
+                {{ product.categories[0].name }}
               </span>
               <h2 class="font-serif text-lg text-brand-dark group-hover:text-brand-gold transition-colors duration-200 mb-1 line-clamp-2">
                 {{ product.title }}
               </h2>
               <p class="font-sans text-gray-600">
-                {{ product.price.toFixed(2) }}€
+                {{ formatPrice(product.priceCents) }}
               </p>
             </div>
           </article>
