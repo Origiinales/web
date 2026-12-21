@@ -100,7 +100,7 @@ export async function createDiscount(stripe: DiscountGateway, input: DiscountInp
   } catch (e) {
     await stripe.coupons.del(couponId).catch(err => console.error('Orphan coupon not removed', couponId, err))
     const err = e as StripeLikeError
-    if (err.type === 'StripeInvalidRequestError' && /already exists/i.test(err.message ?? '')) {
+    if (err.type === 'StripeInvalidRequestError' && (err.code === 'resource_already_exists' || /already exists/i.test(err.message ?? ''))) {
       throw new DiscountError(409, 'Ese código ya existe.')
     }
     throw stripeFailure(e, 'crear el código')

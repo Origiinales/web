@@ -32,8 +32,11 @@ describe('discount params', () => {
     expect(toStripeParams(input({ kind: 'amount', value: 500 })).coupon).toEqual({ amount_off: 500, currency: 'eur', duration: 'once', name: 'BODA10' })
   })
   it('builds the promotion code with limits', () => {
-    expect(toStripeParams(input({ expiresAt: '2027-06-30T23:59:59Z', maxRedemptions: 20, minimumCents: 3000 })).promotionCode)
-      .toMatchObject({ code: 'BODA10', expires_at: 1814399999, max_redemptions: 20, restrictions: { minimum_amount: 3000, minimum_amount_currency: 'eur' } })
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-21T00:00:00Z'))
+    const params = toStripeParams(input({ expiresAt: '2027-06-30T23:59:59Z', maxRedemptions: 20, minimumCents: 3000 }))
+    vi.useRealTimers()
+    expect(params.promotionCode).toMatchObject({ code: 'BODA10', expires_at: 1814399999, max_redemptions: 20, restrictions: { minimum_amount: 3000, minimum_amount_currency: 'eur' } })
   })
 })
 
@@ -79,6 +82,11 @@ describe('createDiscount', () => {
     expect(err).toBeInstanceOf(DiscountError)
     expect(err).toMatchObject({ statusCode: 409, message: 'Ese código ya existe.' })
     expect(s.couponDel).toHaveBeenCalledWith('co_1')
+  })
+  it('detects a duplicate by error code alone', async () => {
+    const s = stub()
+    s.promoCreate.mockRejectedValueOnce(Object.assign(new Error('otro texto'), { type: 'StripeInvalidRequestError', code: 'resource_already_exists' }))
+    await expect(createDiscount(s.stripe, input())).rejects.toMatchObject({ statusCode: 409 })
   })
   it('maps other failures to 502 and still tolerates a failing cleanup', async () => {
     const s = stub()
