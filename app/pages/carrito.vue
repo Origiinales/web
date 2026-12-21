@@ -8,6 +8,7 @@ const { lines, subtotalCents, setQuantity, remove } = useCart()
 const paying = ref(false)
 const serverProblems = ref<CartProblem[]>([])
 const checkoutError = ref('')
+watch(lines, () => { serverProblems.value = [] }, { deep: true })
 const { data: settings } = await useFetch('/api/settings')
 
 const cancelled = computed(() => route.query.cancelado === '1')
