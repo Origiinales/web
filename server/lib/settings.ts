@@ -18,6 +18,7 @@ export async function getSettings(db: Db): Promise<Settings> {
 }
 
 export async function updateSettings(db: Db, patch: Partial<Omit<Settings, 'id'>>): Promise<Settings> {
+  if (!Object.keys(patch).length) return getSettings(db)
   const [row] = await db.insert(settings)
     .values({ ...defaults, ...patch, id: 1 })
     .onConflictDoUpdate({ target: settings.id, set: patch })
