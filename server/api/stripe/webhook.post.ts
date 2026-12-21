@@ -1,0 +1,33 @@
+import type Stripe from 'stripe'
+import { createOrder, orderFromSession } from '../../lib/orders'
+
+const PAID_EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded'])
+
+export default defineEventHandler(async (event) => {
+  const stripe = useStripe()
+  const raw = await readRawBody(event, false)
+  const signature = getHeader(event, 'stripe-signature')
+  let stripeEvent: Stripe.Event
+  try {
+    stripeEvent = stripe.webhooks.constructEvent(raw!, signature!, useRuntimeConfig().stripeWebhookSecret)
+  }
+  catch {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid signature' })
+  }
+
+  if (!PAID_EVENTS.has(stripeEvent.type)) return { received: true }
+
+  const { id } = stripeEvent.data.object as Stripe.Checkout.Session
+  const session = await stripe.checkout.sessions.retrieve(id, {
+    expand: ['discounts.promotion_code', 'payment_intent'],
+  })
+  // Expanding line_items on retrieve only returns the first ones; the cart allows up to 50 lines.
+  session.line_items = await stripe.checkout.sessions.listLineItems(id, { limit: 100, expand: ['data.price.product'] })
+
+  const data = orderFromSession(session)
+  const order = data && await createOrder(useDb(), data)
+  if (order) {
+    // Order is new: Task 9 sends the emails here (log failures, keep the 200).
+  }
+  return { received: true }
+})
