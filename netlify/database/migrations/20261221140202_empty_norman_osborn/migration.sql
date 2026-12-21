@@ -1,0 +1,1 @@
+ALTER TABLE "refunds" ADD CONSTRAINT "refunds_stripe_refund_id_key" UNIQUE("stripe_refund_id");

@@ -1,7 +1,8 @@
-import { eq, inArray } from 'drizzle-orm'
+import { desc, eq, inArray, sql } from 'drizzle-orm'
 import type Stripe from 'stripe'
 import type { Db } from '../db/client'
 import { orderLines, orders, products } from '../db/schema'
+import type { OrderStatus } from '../../shared/utils/orders'
 
 export type NewOrderWithLines = {
   order: typeof orders.$inferInsert
@@ -94,4 +95,31 @@ export async function getOrder(db: Db, id: number): Promise<OrderWithLines | nul
   if (!order) return null
   const lines = await db.select().from(orderLines).where(eq(orderLines.orderId, id)).orderBy(orderLines.id)
   return { ...order, lines }
+}
+
+export async function listOrders(db: Db, status?: OrderStatus) {
+  return db.select({
+    id: orders.id,
+    createdAt: orders.createdAt,
+    customerName: orders.customerName,
+    totalCents: orders.totalCents,
+    status: orders.status,
+    postalCode: sql<string>`${orders.shippingAddress}->>'postalCode'`,
+  }).from(orders).where(status ? eq(orders.status, status) : undefined).orderBy(desc(orders.createdAt), desc(orders.id))
+}
+
+export async function updateOrder(
+  db: Db,
+  id: number,
+  patch: { status?: OrderStatus, trackingNumber?: string | null, internalNotes?: string },
+): Promise<{ order: OrderWithLines, becameShipped: boolean } | null> {
+  const becameShipped = await db.transaction(async (tx) => {
+    const [current] = await tx.select({ status: orders.status }).from(orders).where(eq(orders.id, id)).for('update')
+    if (!current) return null
+    const values = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined))
+    if (Object.keys(values).length) await tx.update(orders).set(values).where(eq(orders.id, id))
+    return patch.status === 'enviado' && current.status !== 'enviado'
+  })
+  if (becameShipped === null) return null
+  return { order: (await getOrder(db, id))!, becameShipped }
 }

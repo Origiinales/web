@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createTestDb } from '../helpers/db'
 import { orderLines, orders, products } from '../../server/db/schema'
-import { createOrder, getOrder, orderFromSession } from '../../server/lib/orders'
+import { createOrder, getOrder, listOrders, orderFromSession, updateOrder } from '../../server/lib/orders'
 import { formatOrderNumber, isRemoteZone } from '../../shared/utils/orders'
 import { paidSession } from '../fixtures/checkout-session'
 
@@ -83,5 +83,33 @@ describe('order helpers', () => {
     expect(['35001', '38200', '51001', '52001'].every(isRemoteZone)).toBe(true)
     expect(isRemoteZone('28001')).toBe(false)
     expect(isRemoteZone(null)).toBe(false)
+  })
+})
+
+describe('updateOrder', () => {
+  it('reports becameShipped only on the transition into enviado', async () => {
+    const db = await createTestDb()
+    const { id } = (await createOrder(db, orderFromSession(paidSession())!))!
+    expect((await updateOrder(db, id, { status: 'enviado', trackingNumber: 'T1' })).becameShipped).toBe(true)
+    const again = await updateOrder(db, id, { status: 'enviado' })
+    expect(again.becameShipped).toBe(false)
+    expect(again.order.trackingNumber).toBe('T1')
+    const notes = await updateOrder(db, id, { internalNotes: 'hola' })
+    expect(notes).toMatchObject({ becameShipped: false, order: { status: 'enviado', internalNotes: 'hola' } })
+  })
+  it('returns null for a missing order', async () => {
+    expect(await updateOrder(await createTestDb(), 99, { status: 'enviado' })).toBeNull()
+  })
+})
+
+describe('listOrders', () => {
+  it('filters orders by status, newest first', async () => {
+    const db = await createTestDb()
+    const a = (await createOrder(db, orderFromSession(paidSession())!))!
+    const b = (await createOrder(db, orderFromSession(paidSession({ id: 'cs_test_2' }))!))!
+    await updateOrder(db, a.id, { status: 'enviado' })
+    expect((await listOrders(db)).map(o => o.id)).toEqual([b.id, a.id])
+    expect((await listOrders(db, 'enviado')).map(o => o.id)).toEqual([a.id])
+    expect(await listOrders(db, 'cancelado')).toEqual([])
   })
 })

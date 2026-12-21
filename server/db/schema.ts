@@ -78,7 +78,7 @@ export const refunds = pgTable('refunds', {
   orderId: integer('order_id').notNull().references(() => orders.id),
   amountCents: integer('amount_cents').notNull(),
   reason: text().notNull().default(''),
-  stripeRefundId: text('stripe_refund_id').notNull(),
+  stripeRefundId: text('stripe_refund_id').notNull().unique(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
