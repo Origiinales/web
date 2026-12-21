@@ -14,8 +14,10 @@ const newName = ref('')
 const message = ref('')
 
 function fail(e: unknown) {
-  const code = (e as { statusCode?: number }).statusCode
-  message.value = code === 403 ? 'Tu cuenta ya no tiene acceso al panel.' : 'No se ha podido guardar. Inténtalo de nuevo.'
+  const { statusCode, statusMessage } = e as { statusCode?: number, statusMessage?: string }
+  if (statusCode === 403) message.value = 'Tu cuenta ya no tiene acceso al panel.'
+  else if (statusCode === 409 || statusCode === 400 || statusCode === 404) message.value = statusMessage || 'No se ha podido guardar. Inténtalo de nuevo.'
+  else message.value = 'No se ha podido guardar. Inténtalo de nuevo.'
 }
 
 async function run(fn: () => Promise<unknown>) {

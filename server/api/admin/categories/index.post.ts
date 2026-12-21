@@ -5,5 +5,5 @@ const bodySchema = z.object({ name: z.string().trim().min(1).max(80) })
 
 export default defineEventHandler(async (event) => {
   const { name } = await readValidatedBody(event, bodySchema.parse)
-  return createCategory(useDb(), name)
+  return withCategoryErrors(() => createCategory(useDb(), name))
 })

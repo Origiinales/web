@@ -3,7 +3,7 @@ import { createTestDb } from '../helpers/db'
 import type { Db } from '../../server/db/client'
 import { productCategories, products } from '../../server/db/schema'
 import { listCategories } from '../../server/lib/catalog'
-import { createCategory, deleteCategory, renameCategory, reorderCategories, settingsInputSchema, slugify } from '../../server/lib/categories'
+import { CategoryError, createCategory, deleteCategory, renameCategory, reorderCategories, settingsInputSchema, slugify } from '../../server/lib/categories'
 import { getSettings, updateSettings } from '../../server/lib/settings'
 
 let db: Db
@@ -49,6 +49,27 @@ describe('categories', () => {
     const c = await createCategory(db, 'C')
     await reorderCategories(db, [c.id, a.id, b.id])
     expect((await listCategories(db)).map(x => x.name)).toEqual(['C', 'A', 'B'])
+  })
+
+  it('rejects invalid reorder lists', async () => {
+    const a = await createCategory(db, 'A')
+    const b = await createCategory(db, 'B')
+    for (const ids of [[a.id, a.id], [a.id], [a.id, b.id, 999], [a.id, 999]]) {
+      await expect(reorderCategories(db, ids)).rejects.toMatchObject({ statusCode: 400 })
+    }
+    expect((await listCategories(db)).map(x => x.name)).toEqual(['A', 'B'])
+  })
+
+  it('404s on a missing id', async () => {
+    await expect(renameCategory(db, 999, 'x')).rejects.toBeInstanceOf(CategoryError)
+    await expect(deleteCategory(db, 999)).rejects.toMatchObject({ statusCode: 404 })
+  })
+
+  it('turns a concurrent duplicate slug into a 409', async () => {
+    const results = await Promise.allSettled([createCategory(db, 'Bodas'), createCategory(db, 'Bodas')])
+    const failed = results.filter(r => r.status === 'rejected')
+    expect(failed.length).toBeLessThanOrEqual(1)
+    for (const f of failed) expect((f as PromiseRejectedResult).reason).toMatchObject({ statusCode: 409 })
   })
 })
 
