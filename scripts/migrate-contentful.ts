@@ -58,14 +58,25 @@ for (const entry of productEntries) {
 
   const existing = await db.select({ id: productImages.id }).from(productImages).where(eq(productImages.productId, row.id))
   if (existing.length > 0) continue
-  for (const [position, url] of imageUrls.entries()) {
+  const downloads = await Promise.all(imageUrls.map(async (url) => {
     const res = await fetch(url)
     if (!res.ok) throw new Error(`Could not download ${url}: ${res.status}`)
-    const contentType = res.headers.get('content-type') ?? 'application/octet-stream'
-    const blobKey = await saveImage(row.id, await res.arrayBuffer(), contentType, store)
-    await db.insert(productImages).values({ productId: row.id, blobKey, position })
-    newImages++
+    return { data: await res.arrayBuffer(), contentType: res.headers.get('content-type') ?? 'application/octet-stream' }
+  }))
+  const savedKeys: string[] = []
+  try {
+    for (const [position, { data, contentType }] of downloads.entries()) {
+      const blobKey = await saveImage(row.id, data, contentType, store)
+      savedKeys.push(blobKey)
+      await db.insert(productImages).values({ productId: row.id, blobKey, position })
+    }
   }
+  catch (error) {
+    await db.delete(productImages).where(eq(productImages.productId, row.id))
+    await Promise.allSettled(savedKeys.map(key => store.delete(key)))
+    throw error
+  }
+  newImages += downloads.length
 }
 
 console.log(`${categoryEntries.length} categorías, ${productEntries.length} productos, ${newImages} fotos nuevas`)
