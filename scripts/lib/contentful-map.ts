@@ -1,4 +1,5 @@
 import { documentToHtmlString } from '@contentful/rich-text-html-renderer'
+import { sanitizeDescription } from '../../server/lib/products'
 
 export type ContentfulEntry = { sys: { id: string }, fields: Record<string, unknown> }
 
@@ -22,7 +23,7 @@ export function mapContentfulProduct(entry: ContentfulEntry) {
       slug: String(f.slug ?? ''),
       priceCents: Math.round(Number(f.precio) * 100),
       descriptionHtml: f.descripcion && typeof f.descripcion === 'object'
-        ? documentToHtmlString(f.descripcion as Parameters<typeof documentToHtmlString>[0])
+        ? sanitizeDescription(documentToHtmlString(f.descripcion as Parameters<typeof documentToHtmlString>[0]))
         : '',
       isCustomizable: Boolean(f.es_personalizable),
       minQuantity: typeof f.cantidad_minima === 'number' ? f.cantidad_minima : 1,

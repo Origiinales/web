@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { eq, like, max } from 'drizzle-orm'
 import type { Db } from '../db/client'
 import { categories } from '../db/schema'
+import { isUniqueViolation } from './db-errors'
 
 export const settingsInputSchema = z.object({
   shippingCents: z.number().int().min(0),
@@ -14,11 +15,6 @@ export class CategoryError extends Error {
   constructor(public statusCode: 400 | 404 | 409, message: string) {
     super(message)
   }
-}
-
-function isUniqueViolation(e: unknown): boolean {
-  const err = e as { code?: string, cause?: { code?: string } }
-  return err.code === '23505' || err.cause?.code === '23505'
 }
 
 export function slugify(text: string): string {
