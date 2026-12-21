@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { asc, eq, inArray } from 'drizzle-orm'
+import { asc, eq, inArray, like } from 'drizzle-orm'
 import sanitizeHtml from 'sanitize-html'
 import type { Db } from '../db/client'
 import { categories, productCategories, productImages, products } from '../db/schema'
@@ -64,7 +64,7 @@ async function setCategories(tx: Db, productId: number, ids: number[]) {
 }
 
 function mapUnique(e: unknown): never {
-  if (isUniqueViolation(e)) throw new ProductError(409, 'Ya hay un producto con esa dirección')
+  if (isUniqueViolation(e)) throw new ProductError(409, 'Ya hay otro producto con ese título. Cambia el título.')
   throw e
 }
 
@@ -72,7 +72,11 @@ export async function createProduct(db: Db, input: ProductInput) {
   try {
     return await db.transaction(async (tx) => {
       const ids = await checkCategories(tx, input.categoryIds)
-      const [row] = await tx.insert(products).values(columns(input)).returning()
+      const cols = columns(input)
+      const taken = new Set((await tx.select({ slug: products.slug }).from(products).where(like(products.slug, `${cols.slug}%`))).map(r => r.slug))
+      const base = cols.slug
+      for (let n = 2; taken.has(cols.slug); n++) cols.slug = `${base}-${n}`
+      const [row] = await tx.insert(products).values(cols).returning()
       await setCategories(tx, row!.id, ids)
       return row!
     })

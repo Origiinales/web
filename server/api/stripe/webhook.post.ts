@@ -13,7 +13,8 @@ export default defineEventHandler(async (event) => {
   try {
     stripeEvent = stripe.webhooks.constructEvent(raw!, signature!, useRuntimeConfig().stripeWebhookSecret)
   }
-  catch {
+  catch (e) {
+    console.warn('Stripe webhook signature check failed:', (e as Error).message)
     throw createError({ statusCode: 400, statusMessage: 'Invalid signature' })
   }
 

@@ -63,6 +63,7 @@
 
 - [ ] Claves reales de Stripe y webhook de producción (`checkout.session.completed` y `checkout.session.async_payment_succeeded`) en las variables de Netlify.
 - [ ] Textos legales revisados y completados con los datos de Laura (nombre o razón social, NIF, dirección).
+- [ ] Completar el desistimiento en Condiciones de venta: reembolso en 14 días desde el aviso, plazo para devolver el envío y modelo de formulario de desistimiento.
 - [ ] Regla de envío definitiva en Ajustes.
 - [ ] WhatsApp real en Ajustes.
 - [ ] Dominio: URLs de OAuth de Google, `NUXT_SITE_URL` y webhook de Stripe actualizados.

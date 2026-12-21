@@ -44,6 +44,12 @@ async function pay() {
   }
 }
 
+function resetPaying(e: PageTransitionEvent) {
+  if (e.persisted) paying.value = false
+}
+onMounted(() => window.addEventListener('pageshow', resetPaying))
+onUnmounted(() => window.removeEventListener('pageshow', resetPaying))
+
 const shipping = computed(() => (settings.value ? shippingCents(subtotalCents.value, settings.value) : 0))
 </script>
 

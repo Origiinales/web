@@ -43,11 +43,12 @@ describe('products', () => {
     expect(await getProductForAdmin(db, p.id)).toMatchObject({ title: 'Vela 2', categoryIds: [b.id] })
   })
 
-  it('rejects a duplicated slug with 409 and unknown ids with 404', async () => {
+  it('picks a free slug on create, rejects an update collision with 409 and unknown ids with 404', async () => {
     await createProduct(db, input())
-    await expect(createProduct(db, input())).rejects.toMatchObject({ statusCode: 409, message: 'Ya hay un producto con esa dirección' })
+    expect((await createProduct(db, input())).slug).toBe('vela-2')
+    expect((await createProduct(db, input())).slug).toBe('vela-3')
     const other = await createProduct(db, input({ slug: 'otra' }))
-    await expect(updateProduct(db, other.id, input({ slug: 'vela' }))).rejects.toMatchObject({ statusCode: 409 })
+    await expect(updateProduct(db, other.id, input({ slug: 'vela' }))).rejects.toMatchObject({ statusCode: 409, message: 'Ya hay otro producto con ese título. Cambia el título.' })
     await expect(updateProduct(db, 999, input())).rejects.toMatchObject({ statusCode: 404 })
     expect(await getProductForAdmin(db, 999)).toBeNull()
   })

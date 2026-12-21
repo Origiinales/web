@@ -145,6 +145,7 @@ const whatsappLink = computed(() => {
               id="customName"
               v-model="customName"
               type="text"
+              maxlength="200"
               placeholder="Ej: María y Juan"
               class="w-full rounded-md border border-brand-gold focus:outline-none focus:ring-2 focus:ring-brand-gold/30 py-2 px-3 text-brand-dark placeholder-gray-400 bg-white"
             >

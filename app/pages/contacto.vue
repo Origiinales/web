@@ -12,9 +12,9 @@ async function submit() {
     status.value = 'sent'
   }
   catch (e) {
-    errorMessage.value = (e as { statusCode?: number, statusMessage?: string }).statusCode === 502
-      ? (e as { statusMessage: string }).statusMessage
-      : 'Revisa los datos e inténtalo de nuevo.'
+    errorMessage.value = (e as { statusCode?: number }).statusCode === 400
+      ? 'Revisa los datos e inténtalo de nuevo.'
+      : serverMessage(e) || 'No hemos podido enviar tu mensaje. Inténtalo de nuevo o escríbenos por email.'
     status.value = 'error'
   }
 }
