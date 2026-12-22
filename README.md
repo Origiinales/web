@@ -74,6 +74,8 @@ Necesita además `NETLIFY_DB_URL` (la de producción), `NETLIFY_SITE_ID` y `NETL
 
 Se puede volver a ejecutar: actualiza los textos, precios y categorías de los productos que ya existen, pero no vuelve a descargar las fotos de un producto que ya tiene fotos, ni borra lo que se haya borrado en Contentful. En producción también machaca lo que Laura haya cambiado desde el panel: ejecutarla solo antes del lanzamiento.
 
+Las fotos de móvil que vienen tumbadas (con la orientación en los datos EXIF) se guardan ya giradas. Para enderezar las fotos de una migración anterior a ese cambio: `pnpm fix:image-orientation --local` (o sin `--local` en producción, con las mismas variables que la migración). Solo toca las fotos que lo necesitan, así que se puede repetir.
+
 ## Dar acceso al panel a otra cuenta
 
 Añadir su email de Google a `NUXT_ADMIN_EMAILS` (separados por comas) en las variables de entorno de Netlify y volver a desplegar.

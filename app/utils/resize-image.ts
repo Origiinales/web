@@ -7,7 +7,7 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
 
 export async function resizeImage(file: File): Promise<File> {
   try {
-    const bitmap = await createImageBitmap(file)
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
     const { width, height } = fitWithin(bitmap.width, bitmap.height, MAX_SIDE)
     const canvas = document.createElement('canvas')
     canvas.width = width

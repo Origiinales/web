@@ -11,7 +11,8 @@
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
     "db:generate": "drizzle-kit generate",
-    "migrate:contentful": "tsx scripts/migrate-contentful.ts"
+    "migrate:contentful": "tsx scripts/migrate-contentful.ts",
+    "fix:image-orientation": "tsx scripts/fix-image-orientation.ts"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.15",
@@ -22,6 +23,7 @@
     "@tiptap/pm": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
     "@tiptap/vue-3": "^3.35.3",
+    "cropperjs": "^1.7.0",
     "drizzle-orm": "1.0.0-beta.22",
     "eslint": "^10.17.0",
     "nodemailer": "^10.6.8",
@@ -42,6 +44,7 @@
     "@types/sanitize-html": "^2.16.2",
     "contentful": "^11.12.11",
     "drizzle-kit": "1.0.0-beta.22",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",

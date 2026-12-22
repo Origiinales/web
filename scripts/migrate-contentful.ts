@@ -1,16 +1,13 @@
 import { getDatabase } from '@netlify/database'
-import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { getStore } from '@netlify/blobs'
-import { BlobsServer } from '@netlify/blobs/server'
 import { createClient } from 'contentful'
 import { drizzle } from 'drizzle-orm/netlify-db'
 import { eq, sql } from 'drizzle-orm'
 import { categories, productCategories, productImages, products } from '../server/db/schema'
 import * as schema from '../server/db/schema'
-import { IMAGE_STORE, saveImage } from '../server/lib/images'
+import { saveImage } from '../server/lib/images'
 import { mapContentfulCategory, mapContentfulProduct, type ContentfulEntry } from './lib/contentful-map'
+import { imageStore } from './lib/netlify-store'
+import { uprightImage } from './lib/upright-image'
 
 process.loadEnvFile()
 
@@ -34,20 +31,7 @@ async function fetchAll(contentType: string): Promise<ContentfulEntry[]> {
   }
 }
 
-async function localStore() {
-  const netlifyDir = resolve(import.meta.dirname, '../.netlify')
-  // shortcut: reads netlify-cli's own state file; revisit if a CLI update moves the local database URL
-  const state = JSON.parse(readFileSync(resolve(netlifyDir, 'state.json'), 'utf8')) as { siteId?: string, dbConnectionString?: string }
-  if (!state.dbConnectionString) throw new Error('Arranca netlify dev antes de migrar en local')
-  process.env.NETLIFY_DB_URL = state.dbConnectionString
-  const token = randomUUID()
-  const { port } = await new BlobsServer({ directory: resolve(netlifyDir, 'blobs-serve'), token }).start()
-  return getStore({ name: IMAGE_STORE, siteID: state.siteId ?? 'unlinked', token, apiURL: `http://localhost:${port}` })
-}
-
-const store = process.argv.includes('--local')
-  ? await localStore()
-  : getStore({ name: IMAGE_STORE, siteID: env('NETLIFY_SITE_ID'), token: env('NETLIFY_AUTH_TOKEN') })
+const store = await imageStore()
 const db = drizzle({ client: getDatabase(), schema })
 
 const categoryEntries = await fetchAll('categoria')
@@ -78,7 +62,11 @@ for (const entry of productEntries) {
   const downloads = await Promise.all(imageUrls.map(async (url) => {
     const res = await fetch(url)
     if (!res.ok) throw new Error(`Could not download ${url}: ${res.status}`)
-    return { data: await res.arrayBuffer(), contentType: res.headers.get('content-type') ?? 'application/octet-stream' }
+    const data = await res.arrayBuffer()
+    const upright = await uprightImage(data)
+    return upright
+      ? { data: new Uint8Array(upright), contentType: 'image/jpeg' }
+      : { data, contentType: res.headers.get('content-type') ?? 'application/octet-stream' }
   }))
   const savedKeys: string[] = []
   try {
