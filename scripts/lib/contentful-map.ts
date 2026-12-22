@@ -1,4 +1,5 @@
 import { documentToHtmlString } from '@contentful/rich-text-html-renderer'
+import { slugify } from '../../server/lib/categories'
 import { sanitizeDescription } from '../../server/lib/products'
 
 export type ContentfulEntry = { sys: { id: string }, fields: Record<string, unknown> }
@@ -17,10 +18,11 @@ export function mapContentfulProduct(entry: ContentfulEntry) {
   const f = entry.fields
   const gallery = Array.isArray(f.galeria_imagenes) ? f.galeria_imagenes : []
   const category = (f.categoria as ContentfulEntry | undefined)?.fields?.slug
+  const slug = String(f.slug ?? '')
   return {
     product: {
       title: String(f.titulo ?? ''),
-      slug: String(f.slug ?? ''),
+      slug: slug.startsWith('untitled-entry') ? slugify(String(f.titulo ?? '')) : slug,
       priceCents: Math.round(Number(f.precio) * 100),
       descriptionHtml: f.descripcion && typeof f.descripcion === 'object'
         ? sanitizeDescription(documentToHtmlString(f.descripcion as Parameters<typeof documentToHtmlString>[0]))

@@ -41,7 +41,8 @@ for (const [position, entry] of categoryEntries.entries()) {
     .onConflictDoUpdate({ target: categories.slug, set: { name, position } })
 }
 
-const productEntries = await fetchAll('producto')
+const TEST_PRODUCTS = ['taza-prueba']
+const productEntries = (await fetchAll('producto')).filter(e => !TEST_PRODUCTS.includes(String(e.fields.slug)))
 let newImages = 0
 for (const entry of productEntries) {
   const { product, categorySlug, imageUrls } = mapContentfulProduct(entry)
