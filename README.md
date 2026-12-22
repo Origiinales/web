@@ -27,7 +27,7 @@ Abre siempre `http://localhost:8888`, no el puerto 3000 de Nuxt. `pnpm dev` arra
 
 Qué hace falta en `.env` para cada parte:
 
-- **Panel `/admin`**: `NUXT_ADMIN_EMAILS` y el cliente OAuth de Google, con `http://localhost:8888/auth/google` entre sus URI de redirección autorizadas. `NUXT_APP_SECRET` es opcional en local: si falta, Nuxt genera una clave y avisa.
+- **Panel `/admin`**: `NUXT_ADMIN_EMAILS` y el cliente OAuth de Google, con `http://localhost:8888/auth/google` entre sus URI de redirección autorizadas. `NUXT_APP_SECRET` es opcional en local: si falta, Nuxt genera una clave y avisa. Para entrar sin Google, pon `NUXT_PUBLIC_DEV_LOGIN=true`: entras directamente con el primer email de `NUXT_ADMIN_EMAILS`. Solo funciona con `netlify dev` o `pnpm dev`, nunca en un build de producción.
 - **Pago**: `NUXT_STRIPE_SECRET_KEY` en modo test y, en otra terminal:
 
   ```bash

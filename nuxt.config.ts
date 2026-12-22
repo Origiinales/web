@@ -29,6 +29,7 @@ export default defineNuxtConfig({
     adminEmails: '',
     stripeSecretKey: '',
     stripeWebhookSecret: '',
-    smtp: { host: '', port: '', user: '', pass: '', from: '' }
+    smtp: { host: '', port: '', user: '', pass: '', from: '' },
+    public: { devLogin: false }
   }
 })
