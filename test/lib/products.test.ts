@@ -4,7 +4,7 @@ import type { Db } from '../../server/db/client'
 import { orderLines, orders, productImages } from '../../server/db/schema'
 import { createCategory } from '../../server/lib/categories'
 import { createProduct, deleteProduct, getProductForAdmin, listAllProducts, productInputSchema, sanitizeDescription, updateProduct } from '../../server/lib/products'
-import { addProductImage, deleteProductImage, reorderProductImages } from '../../server/lib/product-images'
+import { addProductImage, deleteProductImage, reorderProductImages, replaceProductImage } from '../../server/lib/product-images'
 
 let db: Db
 
@@ -81,7 +81,10 @@ describe('product images', () => {
     expect((await getProductForAdmin(db, p.id))!.images.map(i => i.blobKey)).toEqual(['k2', 'k1'])
     await expect(reorderProductImages(db, p.id, [i1.id])).rejects.toMatchObject({ statusCode: 400 })
     await expect(reorderProductImages(db, p.id, [i1.id, i1.id])).rejects.toMatchObject({ statusCode: 400 })
-    expect(await deleteProductImage(db, p.id, i1.id)).toBe('k1')
+    expect(await replaceProductImage(db, p.id, i1.id, 'k1b')).toBe('k1')
+    await expect(replaceProductImage(db, p.id + 1, i1.id, 'x')).rejects.toMatchObject({ statusCode: 404 })
+    expect((await getProductForAdmin(db, p.id))!.images.map(i => i.blobKey)).toEqual(['k2', 'k1b'])
+    expect(await deleteProductImage(db, p.id, i1.id)).toBe('k1b')
     await expect(deleteProductImage(db, p.id, i1.id)).rejects.toMatchObject({ statusCode: 404 })
   })
 })

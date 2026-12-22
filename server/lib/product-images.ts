@@ -17,6 +17,14 @@ export async function deleteProductImage(db: Db, productId: number, imageId: num
   return rows[0]!.blobKey
 }
 
+export async function replaceProductImage(db: Db, productId: number, imageId: number, blobKey: string): Promise<string> {
+  const where = and(eq(productImages.id, imageId), eq(productImages.productId, productId))
+  const [old] = await db.select({ blobKey: productImages.blobKey }).from(productImages).where(where)
+  if (!old) throw new ProductError(404, 'Foto no encontrada')
+  await db.update(productImages).set({ blobKey }).where(where)
+  return old.blobKey
+}
+
 export async function reorderProductImages(db: Db, productId: number, ids: number[]) {
   await db.transaction(async (tx) => {
     const existing = (await tx.select({ id: productImages.id }).from(productImages).where(eq(productImages.productId, productId))).map(r => r.id)

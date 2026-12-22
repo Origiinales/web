@@ -101,7 +101,7 @@ const related = computed(() => {
             v-if="selectedImage"
             :src="imageUrl(selectedImage, 1200)"
             :alt="product.title"
-            class="size-full object-cover"
+            class="size-full object-contain"
           >
         </div>
 

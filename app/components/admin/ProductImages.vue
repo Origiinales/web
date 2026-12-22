@@ -60,6 +60,26 @@ function move(from: number, to: number) {
   return run(() => call(`${base.value}/order`, { method: 'PUT', body: { ids } }))
 }
 
+const editing = ref<Image | null>(null)
+const savingEdit = ref(false)
+
+async function saveEdit(file: File) {
+  if (!editing.value) return
+  savingEdit.value = true
+  message.value = ''
+  try {
+    const body = new FormData()
+    body.append('file', file, file.name)
+    await $fetch(`${base.value}/${editing.value.id}`, { method: 'PUT', body })
+    editing.value = null
+  } catch (e) {
+    fail(e)
+  } finally {
+    savingEdit.value = false
+    emit('changed')
+  }
+}
+
 const remove = (image: Image) => {
   if (!confirm('¿Borrar esta foto?')) return
   return run(() => call(`${base.value}/${image.id}`, { method: 'DELETE' }))
@@ -77,6 +97,7 @@ const btn = 'adm-btn-quiet px-2'
           <img :src="imageUrl(image.blobKey, 300)" :alt="`Foto ${i + 1}`" class="size-full object-cover">
           <span v-if="i === 0" class="absolute top-2 left-2 rounded-full bg-brand-dark px-3 py-0.5 text-sm text-white">Principal</span>
           <button v-else type="button" class="absolute top-2 left-2 rounded-full bg-white/90 px-3 py-0.5 text-sm hover:bg-white cursor-pointer" @click="move(i, 0)">Hacer principal</button>
+          <button type="button" class="absolute bottom-2 right-2 rounded-full bg-white/90 px-3 py-0.5 text-sm hover:bg-white cursor-pointer" :aria-label="`Recortar o girar la foto ${i + 1}`" @click="editing = image">Editar</button>
         </div>
         <div class="mt-1 flex flex-wrap items-center gap-0.5 text-base">
           <button type="button" :class="btn" :disabled="i === 0" :aria-label="`Mover la foto ${i + 1} a la izquierda`" @click="move(i, i - 1)">←</button>
@@ -95,5 +116,6 @@ const btn = 'adm-btn-quiet px-2'
       <input type="file" multiple accept="image/jpeg,image/png,image/webp" :disabled="uploading" class="sr-only" @change="upload">
     </label>
     <p v-if="progress" role="status" class="text-brand-soft">{{ progress }}</p>
+    <AdminImageEditor v-if="editing" :blob-key="editing.blobKey" :busy="savingEdit" @save="saveEdit" @close="editing = null" />
   </div>
 </template>
