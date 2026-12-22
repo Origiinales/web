@@ -20,7 +20,7 @@ useHead({ title: 'Condiciones de venta | Origiinales' })
         <h2>Productos</h2>
         <p>
           Origiinales vende detalles personalizados para eventos. Las fotografías son orientativas; al ser piezas
-          hechas a mano, pueden existir pequeñas diferencias.
+          artesanales, pueden existir pequeñas diferencias.
         </p>
         <h2>Precios e impuestos</h2>
         <p>
