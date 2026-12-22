@@ -110,7 +110,7 @@ const date = (iso: string) => new Date(iso).toLocaleString('es-ES')
             <ul class="space-y-4">
               <li v-for="l in order.lines" :key="l.id">
                 <p class="text-xl">{{ l.quantity }} × {{ l.title }} <span class="text-lg text-brand-soft tabular-nums">({{ formatPrice(l.unitPriceCents) }})</span></p>
-                <p v-if="l.customization" class="mt-2 bg-brand-gold/25 px-4 py-2 text-xl">Personalización: {{ l.customization }}</p>
+                <p v-if="l.customization" class="mt-2 bg-brand-gold/25 px-4 py-2 text-xl whitespace-pre-line">Personalización: {{ l.customization }}</p>
               </li>
             </ul>
             <dl class="mt-8 space-y-1 tabular-nums text-brand-soft">

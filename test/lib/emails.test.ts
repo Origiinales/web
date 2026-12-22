@@ -39,6 +39,9 @@ describe('emails', () => {
     expect(html).toContain('&lt;b&gt;Ana&lt;/b&gt;')
     expect(html).not.toContain('<b>Ana</b>')
   })
+  it('keeps line breaks in the customization', () => {
+    expect(orderReceivedEmail(order({ lines: [line({ customization: 'Ana y Luis\n14/06/2027' })] })).html).toContain('Ana y Luis<br>14/06/2027')
+  })
   it('escapes the contact message', () => {
     const { html } = contactEmail({ ...contact, message: '<script>x</script>' })
     expect(html).toContain('&lt;script&gt;x&lt;/script&gt;')

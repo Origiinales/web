@@ -84,7 +84,7 @@ const shipping = computed(() => (settings.value ? shippingCents(subtotalCents.va
               </NuxtLink>
               <p class="text-lg tabular-nums shrink-0">{{ formatPrice(line.priceCents * line.quantity) }}</p>
             </div>
-            <p v-if="line.customization" class="text-brand-soft">Personalización: {{ line.customization }}</p>
+            <p v-if="line.customization" class="text-brand-soft whitespace-pre-line">Personalización: {{ line.customization }}</p>
             <p class="text-brand-soft tabular-nums">{{ formatPrice(line.priceCents) }} / unidad</p>
             <div class="flex items-center gap-4 mt-3">
               <div class="flex items-center rounded-full bg-white">

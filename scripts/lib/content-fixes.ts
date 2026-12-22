@@ -5,6 +5,32 @@ export const SLUG_FIXES: Record<string, string> = {
   'pack': 'libro-de-firmas-y-percha',
 }
 
+export const CUSTOMIZATION_HINTS: Record<string, string> = {
+  'cartel-bienvenida': 'Nombre del niño o niña y fecha de la comunión. Para la ilustración, cuéntanos su traje, peinado y aficiones (el fútbol, su mascota…), y el fondo que prefieres: vichí, liso o temático. Ej.: Pablo · 26 de abril de 2027',
+  'cartel-decorativo-cuadro': 'Nombre y fecha de la comunión. Para que la ilustración se le parezca, cuéntanos su traje, peinado y lo que más le gusta. Ej.: Gonzalo · 31 de mayo de 2027',
+  'cartel-de-bienvenida-comunion-madera': 'Nombre del protagonista, evento y fecha. Ej.: Gonzalo · Bienvenidos a mi Primera Comunión · 31-05-27',
+  'cartel-carteleria-metacrilato': 'La frase del cartel y, si quieres, vuestra inicial. Dinos también si lo prefieres translúcido o negro. Ej.: Lo más lejos a tu lado · R',
+  'puerta-del-ratoncito-perez': 'El nombre de tu peque tal como quieres que aparezca en el cartel. Ej.: Martina',
+  'llavero': 'Color de las letras del llavero, color del pompón y los datos de la tarjeta que lo acompaña (nombre del protagonista, evento y fecha). Ej.: letras rosas · pompón rosa · Paula, Mi Primera Comunión, 7 de junio de 2027',
+  'cono-de-arroz': 'Vuestra inicial o vuestros nombres y la fecha de la boda, o una frase. Ej.: R · 12/10/2027',
+  'palillos-personalizados': 'El texto que quieres grabar en cada palillo. Ej.: José Joaquín · Hellín Ciudad del Tambor',
+  'tarjeta-agradecimiento': 'Nombre del protagonista y fecha del evento. Si quieres otra frase de agradecimiento o un dibujo concreto, cuéntanoslo. Ej.: Álvaro · Mi Primera Comunión · 10/05/2027',
+  'cajita-de-cumpleanos': 'Nombre del cumpleañero, años que cumple y temática. Ej.: Leo · 1 año · BB Jefazo',
+  'pack': 'Nombre del niño o niña y fecha de la comunión, modelo de percha (blanca con el nombre en madera natural, o natural con el nombre en blanco) y la tela que te gusta. Ej.: Paula · 16 de mayo de 2027 · percha blanca · tela de flores azules',
+  'bastidor-porta-alianzas': 'Nombres de los novios, fecha de la boda y color de las flores. Ej.: Carolina y Enrique · 14/11/2027 · flores en azul, lila y blanco',
+  'untitled-entry-2026-02-22-at-07-20-51': 'Nombre, fecha de la comunión y colores del lazo y de las flores. Ej.: Paula · 16 de mayo de 2027 · lazo de tela de flores y flores azules',
+  'cuadro-marco-de-camara': 'Si quieres cambiar las frases grabadas o añadir un nombre o una fecha, escríbelo aquí. Si lo quieres como en la foto, escribe «Como en la foto».',
+  'cuadro-frase': 'La frase que quieres grabar en el marco; también puedes añadir nombres o una fecha. Ej.: Eres mi mejor aventura',
+  'pack-de-padrino': 'El nombre del ahijado o ahijada para el llavero, que pondrá «Padrino de» y ese nombre. Ej.: Cayetana',
+  'pack-madrina': 'El nombre del ahijado o ahijada para el llavero, que pondrá «Madrina de» y ese nombre. Ej.: Héctor',
+  'madrina': 'Cómo llamas a la futura madrina: irá arriba en la placa, detrás de «Querida». Ej.: tata',
+  'joyero-polipiel': 'Todo el texto del envoltorio: título (Tía, Abuela, un nombre…), frase y evento con fecha. Si quieres, también la inicial y el nombre en la tapa. Ej.: Tía · Una tía es una segunda mamá disfrazada de amiga · Mi Primera Comunión, 8 de junio de 2027',
+  'percha-de-primera-comunion-de-tricortin': 'Nombre (va hecho en tricortín), color del lazo, percha de madera natural o lacada en blanco, y fecha de la comunión. Ej.: Ainhoa · lazo rosa empolvado · blanca · 4 de mayo de 2027',
+  'porta-alianzas-cajita-de-arras': 'Nombres de los novios y fecha de la boda, texto de la caja de arras (vuestros nombres o «Sí, quiero») y color de las flores. Ej.: Andrés y Alicia · 15/11/2027 · Sí, quiero · flores azules',
+  'percha-de-primera-comunion': 'Nombre, fecha de la comunión y percha blanca o de color madera. Si ya sabes el color del lazo, añádelo. Ej.: Fran · 18 de abril de 2027 · color madera · lazo beige',
+  'libro-de-firmas': 'Nombre del niño o niña, fecha de la comunión, tono de madera y la tela que te gusta. Ej.: Paula · 16 de mayo de 2027 · madera natural · tela de flores azules',
+}
+
 const TITLE_FIXES: Record<string, string> = {
   'puzle-padrino': 'Puzle de padrino',
   'puzzle-madrina': 'Puzle de madrina',

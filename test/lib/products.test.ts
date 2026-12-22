@@ -53,6 +53,13 @@ describe('products', () => {
     expect(await getProductForAdmin(db, 999)).toBeNull()
   })
 
+  it('stores the customization hint and clears it when empty', async () => {
+    const p = await createProduct(db, input({ isCustomizable: true, customizationHint: '  Nombres y fecha ' }))
+    expect(await getProductForAdmin(db, p.id)).toMatchObject({ customizationHint: 'Nombres y fecha' })
+    await updateProduct(db, p.id, input({ slug: 'vela', isCustomizable: true, customizationHint: '' }))
+    expect(await getProductForAdmin(db, p.id)).toMatchObject({ customizationHint: null })
+  })
+
   it('lists hidden products too', async () => {
     await createProduct(db, input({ visible: false }))
     expect(await listAllProducts(db)).toHaveLength(1)

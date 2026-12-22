@@ -34,7 +34,7 @@ useHead({
 const selectedImage = ref(product.value.images[0] ?? '')
 
 // ─── Personalización ───────────────────────────────────────────────────────
-const customName = ref('')
+const customText = ref('')
 
 // ─── Cantidad ──────────────────────────────────────────────────────────────
 const range = computed(() => addableRange(product.value!, quantityOf(product.value!.id)))
@@ -46,7 +46,7 @@ watch(range, (r) => {
 })
 
 const atMax = computed(() => range.value.max !== null && quantity.value >= range.value.max)
-const canAdd = computed(() => range.value.max !== 0 && !(product.value!.isCustomizable && !customName.value.trim()))
+const canAdd = computed(() => range.value.max !== 0 && !(product.value!.isCustomizable && !customText.value.trim()))
 
 function decreaseQuantity() {
   if (quantity.value > range.value.min) quantity.value--
@@ -58,8 +58,8 @@ function increaseQuantity() {
 
 function addToCart() {
   if (!canAdd.value) return
-  add(product.value!, quantity.value, customName.value)
-  customName.value = ''
+  add(product.value!, quantity.value, customText.value)
+  customText.value = ''
   added.value = true
 }
 
@@ -131,16 +131,16 @@ const related = computed(() => {
 
 
         <div v-if="product.isCustomizable" class="mt-8 bg-brand-lilac p-5 sm:p-6">
-          <label for="customName" class="block text-xl mb-1">Personalízalo</label>
-          <p class="text-brand-soft mb-3">Escribe el nombre o los nombres tal como quieres que aparezcan.</p>
-          <input
-            id="customName"
-            v-model="customName"
-            type="text"
-            maxlength="200"
-            placeholder="Ej: María y Juan"
-            class="w-full h-13 px-4 bg-white text-lg placeholder:text-brand-soft focus:outline-2 focus:outline-brand-gold-ink"
-          >
+          <label for="customText" class="block text-xl mb-1">Personalízalo</label>
+          <p id="customHint" class="text-brand-soft mb-3">{{ product.customizationHint || 'Escribe el texto tal como quieres que aparezca.' }}</p>
+          <textarea
+            id="customText"
+            v-model="customText"
+            rows="3"
+            maxlength="500"
+            aria-describedby="customHint"
+            class="block w-full px-4 py-3 bg-white text-lg focus:outline-2 focus:outline-brand-gold-ink"
+          />
         </div>
 
         <div class="mt-8 flex items-center gap-4">
@@ -198,7 +198,7 @@ const related = computed(() => {
           @click="addToCart"
         >
           <span v-if="range.max === 0">Ya tienes el máximo en el carrito</span>
-          <span v-else-if="product.isCustomizable && !customName.trim()">Escribe un nombre para añadirlo</span>
+          <span v-else-if="product.isCustomizable && !customText.trim()">Escribe la personalización para añadirlo</span>
           <span v-else>Añadir al carrito · {{ formatPrice(product.priceCents * quantity) }}</span>
         </button>
 

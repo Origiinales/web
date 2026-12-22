@@ -1,7 +1,7 @@
 import { documentToHtmlString } from '@contentful/rich-text-html-renderer'
 import { slugify } from '../../server/lib/categories'
 import { sanitizeDescription } from '../../server/lib/products'
-import { fixDescription, fixName, fixTitle, SLUG_FIXES } from './content-fixes'
+import { CUSTOMIZATION_HINTS, fixDescription, fixName, fixTitle, SLUG_FIXES } from './content-fixes'
 
 export type ContentfulEntry = { sys: { id: string }, fields: Record<string, unknown> }
 
@@ -29,6 +29,7 @@ export function mapContentfulProduct(entry: ContentfulEntry) {
         ? fixDescription(slug, sanitizeDescription(documentToHtmlString(f.descripcion as Parameters<typeof documentToHtmlString>[0])))
         : '',
       isCustomizable: Boolean(f.es_personalizable),
+      customizationHint: CUSTOMIZATION_HINTS[slug] ?? null,
       minQuantity: typeof f.cantidad_minima === 'number' ? f.cantidad_minima : 1,
       maxQuantity: typeof f.cantidad_maxima === 'number' ? f.cantidad_maxima : null,
     },

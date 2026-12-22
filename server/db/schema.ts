@@ -25,6 +25,7 @@ export const products = pgTable('products', {
   priceCents: integer('price_cents').notNull(),
   descriptionHtml: text('description_html').notNull().default(''),
   isCustomizable: boolean('is_customizable').notNull().default(false),
+  customizationHint: text('customization_hint'),
   minQuantity: integer('min_quantity').notNull().default(1),
   maxQuantity: integer('max_quantity'),
   visible: boolean().notNull().default(true),

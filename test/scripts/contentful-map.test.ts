@@ -55,6 +55,11 @@ describe('mapContentfulProduct', () => {
     expect(mapContentfulProduct(entry({ titulo: 'Marca  Silla Comunión ', slug: 'untitled-entry-2026-02-22-at-07-20-51' })).product.slug).toBe('marca-silla-comunion')
   })
 
+  it('adds the customization hint by Contentful slug', () => {
+    expect(mapContentfulProduct(entry({ slug: 'cono-de-arroz' })).product.customizationHint).toMatch(/fecha de la boda/)
+    expect(mapContentfulProduct(entry()).product.customizationHint).toBeNull()
+  })
+
   it('returns the category slug when present', () => {
     expect(mapContentfulProduct(entry({ categoria: { fields: { slug: 'velas' } } })).categorySlug).toBe('velas')
   })

@@ -3,7 +3,7 @@
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 
 type Product = {
-  id: number, title: string, slug: string, priceCents: number, descriptionHtml: string, isCustomizable: boolean
+  id: number, title: string, slug: string, priceCents: number, descriptionHtml: string, isCustomizable: boolean, customizationHint: string | null
   minQuantity: number, maxQuantity: number | null, visible: boolean, categoryIds: number[], images: { id: number, blobKey: string }[]
 }
 
@@ -22,6 +22,7 @@ const form = reactive({
   descriptionHtml: product.value?.descriptionHtml ?? '',
   categoryIds: [...(product.value?.categoryIds ?? [])],
   isCustomizable: product.value?.isCustomizable ?? false,
+  customizationHint: product.value?.customizationHint ?? '',
   minQuantity: String(product.value?.minQuantity ?? 1),
   maxQuantity: product.value?.maxQuantity === null || product.value === null ? '' : String(product.value?.maxQuantity ?? ''),
   visible: product.value?.visible ?? true,
@@ -56,6 +57,7 @@ async function save() {
     priceCents,
     descriptionHtml: form.descriptionHtml,
     isCustomizable: form.isCustomizable,
+    customizationHint: form.customizationHint.trim(),
     minQuantity: min,
     maxQuantity: max,
     visible: form.visible,
@@ -143,6 +145,11 @@ async function remove() {
 
         <div class="space-y-3">
           <label class="flex items-center gap-3 cursor-pointer"><input v-model="form.isCustomizable" type="checkbox" class="size-5"> Personalizable</label>
+          <label v-if="form.isCustomizable" class="block pl-8">
+            <span class="adm-label">Qué tiene que escribir el cliente</span>
+            <textarea v-model="form.customizationHint" class="adm-field bg-white" rows="2" maxlength="300" placeholder="Ej.: Nombres de los novios y fecha de la boda (Ana y Luis · 14/06/2027)" />
+            <span class="text-brand-soft">Sale en la ficha, encima del cuadro de texto. Si lo dejas vacío: «Escribe el texto tal como quieres que aparezca».</span>
+          </label>
           <label class="flex items-center gap-3 cursor-pointer"><input v-model="form.visible" type="checkbox" class="size-5"> Visible en la tienda</label>
         </div>
 

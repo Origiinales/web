@@ -30,6 +30,7 @@ async function hydrate(db: Db, rows: (typeof products.$inferSelect)[]): Promise<
     priceCents: r.priceCents,
     descriptionHtml: r.descriptionHtml,
     isCustomizable: r.isCustomizable,
+    customizationHint: r.customizationHint,
     minQuantity: r.minQuantity,
     maxQuantity: r.maxQuantity,
     categories: cats.filter(c => c.productId === r.id).map(c => ({ name: c.name, slug: c.slug })),

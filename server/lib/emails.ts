@@ -33,7 +33,7 @@ const row = (label: string, value: string, bold = false) =>
   `<tr><td style="padding:4px 0">${label}</td><td style="padding:4px 0;text-align:right${bold ? ';font-weight:bold' : ''}">${value}</td></tr>`
 
 function linesTable(order: OrderWithLines): string {
-  const lines = order.lines.map(l => `<tr><td style="padding:6px 0;border-bottom:1px solid #F0EEF8">${l.quantity} × ${escapeHtml(l.title)}${l.customization ? `<br><span style="color:#777;font-size:13px">Personalización: ${escapeHtml(l.customization)}</span>` : ''}</td><td style="padding:6px 0;border-bottom:1px solid #F0EEF8;text-align:right;vertical-align:top">${formatPrice(l.unitPriceCents * l.quantity)}</td></tr>`).join('')
+  const lines = order.lines.map(l => `<tr><td style="padding:6px 0;border-bottom:1px solid #F0EEF8">${l.quantity} × ${escapeHtml(l.title)}${l.customization ? `<br><span style="color:#777;font-size:13px">Personalización: ${escapeHtml(l.customization).replace(/\n/g, '<br>')}</span>` : ''}</td><td style="padding:6px 0;border-bottom:1px solid #F0EEF8;text-align:right;vertical-align:top">${formatPrice(l.unitPriceCents * l.quantity)}</td></tr>`).join('')
   const discount = order.discountCents > 0 ? row(`Descuento${order.discountCode ? ` (${escapeHtml(order.discountCode)})` : ''}`, `-${formatPrice(order.discountCents)}`) : ''
   return `<table style="width:100%;border-collapse:collapse;font-size:15px">${lines}
 ${row('Subtotal', formatPrice(order.subtotalCents))}${row('Envío', formatPrice(order.shippingCents))}${discount}${row('Total', formatPrice(order.totalCents), true)}</table>`

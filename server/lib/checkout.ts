@@ -10,7 +10,7 @@ export const checkoutBodySchema = z.object({
   lines: z.array(z.object({
     productId: z.number().int().positive(),
     quantity: z.number().int().min(1).max(10000),
-    customization: z.string().trim().max(200).default(''),
+    customization: z.string().trim().max(500).default(''),
   })).min(1).max(50),
 })
 

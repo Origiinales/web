@@ -7,6 +7,7 @@ export type PublicProduct = {
   priceCents: number
   descriptionHtml: string
   isCustomizable: boolean
+  customizationHint: string | null
   minQuantity: number
   maxQuantity: number | null
   categories: { name: string, slug: string }[]
