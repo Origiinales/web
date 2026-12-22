@@ -10,7 +10,8 @@ describe('content fixes', () => {
   it('applies the fixes of each product', () => {
     expect(fixDescription('manualidad-de-san-valentin-gnomos', '<li><p>Set de 6 botes de pintura acrílica (colores: negro, rojo, rosa, blanco, verde y cola).</p></li>'))
       .toBe('<li><p>Set de 6 botes: pintura acrílica (negro, rojo, rosa, blanco y verde) y cola.</p></li>')
-    expect(fixTitle('llavero', 'Llavero Metracrilato ')).toBe('Llavero Metacrilato')
+    expect(fixTitle('llavero', 'Llavero Metracrilato ')).toBe('Llavero de metacrilato')
+    expect(fixName('Regalos Especiales')).toBe('Regalos especiales')
   })
 
   it('fixes names without touching correct words', () => {

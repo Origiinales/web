@@ -6,14 +6,40 @@ export const SLUG_FIXES: Record<string, string> = {
 }
 
 const TITLE_FIXES: Record<string, string> = {
-  llavero: 'Llavero Metacrilato',
+  'puzle-padrino': 'Puzle de padrino',
+  'puzzle-madrina': 'Puzle de madrina',
+  'cartel-bienvenida': 'Cartel de bienvenida',
+  'cartel-decorativo-cuadro': 'Cuadro decorativo de comunión',
+  'cartel-de-bienvenida-comunion-madera': 'Cartel de bienvenida de madera para comunión',
+  'cartel-carteleria-metacrilato': 'Cartel de metacrilato',
+  'manualidad-de-san-valentin-gnomos': 'Manualidad de gnomos de San Valentín',
+  'llavero': 'Llavero de metacrilato',
+  'tarjeta-agradecimiento': 'Tarjeta de agradecimiento',
+  'cajita-de-cumpleanos': 'Cajita de cumpleaños',
+  'pack': 'Pack de libro de firmas y percha',
+  'bastidor-porta-alianzas': 'Portalianzas en bastidor',
+  'untitled-entry-2026-02-22-at-07-20-51': 'Marca de silla para comunión',
+  'cuadro-marco-de-camara': 'Marco de fotos en forma de cámara',
+  'cuadro-frase': 'Cuadro con frase',
+  'pack-de-padrino': 'Pack de padrino',
+  'pack-madrina': 'Pack de madrina',
+  'tote-bag-hellinera': 'Tote bag hellinera',
+  'joyero-polipiel': 'Joyero de polipiel',
+  'camisetas-hellin': 'Camisetas de Hellín',
+  'percha-de-primera-comunion-de-tricortin': 'Percha de Primera Comunión de tricortín',
+  'porta-alianzas-cajita-de-arras': 'Portalianzas + cajita de arras',
+  'libro-de-firmas': 'Libro de firmas',
+}
+
+const NAME_FIXES: Record<string, string> = {
+  'Regalos Especiales': 'Regalos especiales',
 }
 
 const DESCRIPTION_FIXES: Record<string, Fix[]> = {
-  'puzle-padrino': [[/^<p>Aquí tienes las opciones.*?<\/p>Opción 1:[^<]*/g, ''], ['<p>Título: ', '<p>']],
+  'puzle-padrino': [['Puzzle para pedirle que sea el Padrino', 'puzle para pedirle que sea el padrino'], [/^<p>Aquí tienes las opciones.*?<\/p>Opción 1:[^<]*/g, ''], ['<p>Título: ', '<p>']],
   'cartel-bienvenida': [['vichi', 'vichí']],
   'puerta-del-ratoncito-perez': [['cuadros vichy', 'cuadros vichí']],
-  'manualidad-de-san-valentin-gnomos': [['Set de 6 botes de pintura acrílica (colores: negro, rojo, rosa, blanco, verde y cola).', 'Set de 6 botes: pintura acrílica (negro, rojo, rosa, blanco y verde) y cola.']],
+  'manualidad-de-san-valentin-gnomos': [['2 Figuras de gnomos', '2 figuras de gnomos'], ['2 Pinceles de precisión', '2 pinceles de precisión'], ['Set de 6 botes de pintura acrílica (colores: negro, rojo, rosa, blanco, verde y cola).', 'Set de 6 botes: pintura acrílica (negro, rojo, rosa, blanco y verde) y cola.']],
   'llavero': [
     ['para hacer de marca sitios y detalle .', 'para usar como marcasitios y como detalle.'],
     ['ponpom', 'pompón'],
@@ -22,8 +48,24 @@ const DESCRIPTION_FIXES: Record<string, Fix[]> = {
   ],
   'cono-de-arroz': [['con mino y', 'con mimo y'], ['combinan, sencillez', 'combinan sencillez']],
   'palillos-personalizados': [['acabado. para darle', 'acabado, para darle']],
-  'tarjeta-agradecimiento': [['en un bonito encuentro y delicioso', 'en un detalle bonito y delicioso']],
-  'cajita-de-cumpleanos': [['La temática , es personalizada a gustos del cumpleañero', 'La temática se personaliza al gusto del cumpleañero']],
+  'puzzle-madrina': [['Puzzle de Madera para Pedidas Especiales', 'puzle de madera para pedidas especiales']],
+  'cartel-decorativo-cuadro': [
+    ['Cuadro de Comunión Personalizado – Un Recuerdo Único de su Gran Día', 'Cuadro de comunión personalizado: un recuerdo único de su gran día'],
+    ['Ilustración Exclusiva:', 'Ilustración exclusiva:'],
+    ['Diseño Personalizado:', 'Diseño personalizado:'],
+    ['Elegancia Minimalista:', 'Elegancia minimalista:'],
+    ['Protagonista del Rincón de Bienvenida:', 'Protagonista del rincón de bienvenida:'],
+    ['Hecho con Amor:', 'Hecho con amor:'],
+  ],
+  'cartel-de-bienvenida-comunion-madera': [
+    ['Cartel de Madera Personalizado para Grandes Momentos', 'Cartel de madera personalizado para grandes momentos'],
+    ['Acabado Artesanal:', 'Acabado artesanal:'],
+    ['Personalización Total:', 'Personalización total:'],
+    ['Versatilidad de Estilo:', 'Versatilidad de estilo:'],
+  ],
+  'cartel-carteleria-metacrilato': [['escríbenos vuestra idea y nosotros lo plasmamos', 'escríbenos tu idea y nosotros la plasmamos'], ['Candy Bar', 'candy bar']],
+  'tarjeta-agradecimiento': [['<p>Tarjeta de Agradecimiento con Piruleta</p>', '<p>Tarjeta de agradecimiento con piruleta</p>'], ['en un bonito encuentro y delicioso', 'en un detalle bonito y delicioso']],
+  'cajita-de-cumpleanos': [['Cajita Personalizada Cumpleaños BB Jefazo', 'Cajita personalizada de cumpleaños BB Jefazo'], ['La temática , es personalizada a gustos del cumpleañero', 'La temática se personaliza al gusto del cumpleañero']],
   'pack': [
     ['todo sus accesorios', 'todos sus accesorios'],
     ['Percha a juego, a juego con los elementos anteriormente nombrados .', 'Percha a juego con los elementos anteriores:'],
@@ -47,19 +89,20 @@ const DESCRIPTION_FIXES: Record<string, Fix[]> = {
     ['su " Si " sea', 'su "sí" sea'],
   ],
   'pack-madrina': [['" Madrina "', '"Madrina"']],
-  'tote-bag-hellinera': [['gastronomía y tradición y alegría', 'gastronomía, tradición y alegría']],
-  'madrina': [
+  'tote-bag-hellinera': [['<p>Tote Bag Hellinera</p>', '<p>Tote bag hellinera</p>'], ['gastronomía y tradición y alegría', 'gastronomía, tradición y alegría']],
+  'mochila-de-hellin': [['<p>Mochila Hellinera</p>', '<p>Mochila hellinera</p>']],
+  'madrina': [['<p>¿ Quieres ser mi Madrina ? </p>', '<p>¿Quieres ser mi madrina?</p>'], 
     ['Delicada placa personalizada es', 'Esta delicada placa personalizada es'],
     ['de tu bebe.', 'de tu bebé.'],
     ['sorprender , emocional y', 'sorprender, emocionar y'],
   ],
-  'joyero-polipiel': [['se entrega .... también', 'se entrega... también']],
-  'percha-de-primera-comunion-de-tricortin': [
+  'joyero-polipiel': [['<p>Detalles Especiales</p>', '<p>Detalles especiales</p>'], ['se entrega .... también', 'se entrega... también']],
+  'percha-de-primera-comunion-de-tricortin': [['<p>Percha de Tricortín</p>', '<p>Percha de tricortín</p>'], 
     ['en un pieza única', 'en una pieza única'],
     ['Completando la inscripción personalizada a ambos lados de la pecha.', 'Se completa con la inscripción personalizada a ambos lados de la percha.'],
     ['y perfecto como para conservar', 'y perfecta para conservar'],
   ],
-  'porta-alianzas-cajita-de-arras': [
+  'porta-alianzas-cajita-de-arras': [['Set Porta alianzas + Caja de Arras Personalizado', 'Set portalianzas + caja de arras personalizado'], ['<p>Porta alianzas</p>', '<p>Portalianzas</p>'], ['<p>Caja de Arras</p>', '<p>Caja de arras</p>'], 
     ['línea elegante armoniosa', 'línea elegante y armoniosa'],
     ['¨ Si Quiero¨ , en relieva', '"Sí, quiero", en relieve'],
   ],
@@ -87,7 +130,8 @@ const TIDY_HTML: Fix[] = [
 const apply = (text: string, fixes: Fix[]) => fixes.reduce((t, [pattern, replacement]) => t.replaceAll(pattern, replacement), text)
 
 export function fixName(text: string): string {
-  return apply(text.trim().replace(/\s+/g, ' '), SPELLING)
+  const tidy = text.trim().replace(/\s+/g, ' ')
+  return apply(NAME_FIXES[tidy] ?? tidy, SPELLING)
 }
 
 export function fixTitle(slug: string, title: string): string {
