@@ -72,7 +72,7 @@
       <div class="mx-auto max-w-7xl px-5 sm:px-8 pt-16 pb-10">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
           <p class="md:col-span-5 text-2xl leading-snug max-w-[22ch]">
-            Detalles que cuentan historias, hechos a mano y con cariño.
+            Detalles que cuentan historias, hechos con mimo y cariño.
           </p>
           <ul class="md:col-span-3 space-y-2">
             <li v-for="link in links" :key="link.to">

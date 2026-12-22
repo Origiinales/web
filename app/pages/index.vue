@@ -4,7 +4,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 useHead({
   title: 'Origiinales · Detalles personalizados para tus celebraciones',
   meta: [
-    { name: 'description', content: 'Puzles, carteles, porta-alianzas y recuerdos personalizados para bautizos, comuniones, bodas y cumpleaños, hechos a mano.' }
+    { name: 'description', content: 'Puzles, carteles, portalianzas y recuerdos personalizados para bautizos, comuniones, bodas y cumpleaños, hechos con mimo.' }
   ]
 })
 
@@ -61,7 +61,7 @@ const showcase = computed(() => rest.value.slice(0, 9))
           Detalles que cuentan historias
         </h1>
         <p class="mt-6 text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] leading-snug max-w-[34ch]">
-          Puzles, carteles, porta-alianzas y recuerdos personalizados para bautizos, comuniones, bodas y cumpleaños, hechos a mano.
+          Puzles, carteles, portalianzas y recuerdos personalizados para bautizos, comuniones, bodas y cumpleaños, hechos con mimo.
         </p>
         <div class="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
           <NuxtLink
