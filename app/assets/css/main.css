@@ -1,21 +1,63 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@theme {
-  --color-brand-dark: #3C3C3C; /* Gris oscuro para textos y el logo */
-  --color-brand-gold: #C4A661; /* Dorado para detalles y tallos */
-  --color-brand-pink: #F9EAEA; /* Acuarela rosa suave */
-  --color-brand-lilac: #F0EEF8; /* Acuarela lila suave */
-  --color-brand-mint: #F3F8F3; /* Acuarela menta suave */
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/eb-garamond-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "EB Garamond";
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/eb-garamond-italic-latin.woff2") format("woff2");
+}
 
-  --font-serif: "Playfair Display", serif; /* Títulos elegantes */
-  --font-sans: "Inter", sans-serif;        /* Cuerpo de texto limpio */
+@theme {
+  --color-brand-dark: #3C3C3C;
+  --color-brand-soft: #6B6560;
+  --color-brand-gold: #C4A661;
+  --color-brand-gold-ink: #7C6128;
+  --color-brand-paper: #FAFAF9;
+  --color-brand-pink: #F6E3DD;
+  --color-brand-lilac: #ECE6F1;
+  --color-brand-mint: #E3ECE2;
+
+  --font-serif: "EB Garamond", Garamond, "Times New Roman", serif;
+}
+
+::selection {
+  background: var(--color-brand-pink);
+  color: var(--color-brand-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-gold-ink);
+  outline-offset: 3px;
 }
 
 .prose :where(h1, h2, h3, h4) {
   font-family: var(--font-serif);
+  font-weight: 500;
   color: var(--color-brand-dark);
 }
 .prose :where(a) {
-  color: var(--color-brand-gold);
+  color: var(--color-brand-gold-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(24px); }
 }

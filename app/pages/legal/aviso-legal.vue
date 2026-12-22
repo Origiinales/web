@@ -3,13 +3,13 @@ useHead({ title: 'Aviso legal | Origiinales' })
 </script>
 
 <template>
-  <div class="min-h-screen bg-brand-mint/20 py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mx-auto bg-white/60 p-8 rounded-2xl border border-brand-lilac/50">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-14">
+    <div class="max-w-3xl">
       <p class="mb-6 rounded-md bg-yellow-100 border border-yellow-300 px-4 py-3 text-sm text-yellow-900">
         Plantilla pendiente de revisión. No es asesoramiento legal.
       </p>
-      <h1 class="font-serif text-3xl sm:text-4xl text-brand-dark mb-6">Aviso legal</h1>
-      <div class="prose prose-stone max-w-none text-gray-600 leading-relaxed">
+      <h1 class="text-[clamp(2.5rem,1.6rem+3vw,4rem)] leading-[1.05] tracking-[-0.02em] mb-8">Aviso legal</h1>
+      <div class="prose prose-lg max-w-none text-brand-dark font-serif">
         <h2>Titular del sitio web</h2>
         <p>
           En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE),
