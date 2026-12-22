@@ -18,7 +18,7 @@ const editor = useEditor({
       link: { openOnClick: false },
     }),
   ],
-  editorProps: { attributes: { class: 'prose max-w-none min-h-32 px-3 py-2 focus:outline-none', 'aria-label': 'Descripción' } },
+  editorProps: { attributes: { class: 'prose prose-lg max-w-none min-h-40 px-4 py-3 font-serif text-brand-dark focus:outline-none', 'aria-label': 'Descripción' } },
   onUpdate: ({ editor }) => {
     model.value = editor.isEmpty ? '' : editor.getHTML()
   },
@@ -38,13 +38,13 @@ function setLink() {
   else chain.setLink({ href: url.trim() }).run()
 }
 
-const btn = (active: boolean) => ['rounded px-2 py-1 text-sm hover:bg-brand-pink focus:outline-none focus:ring-2 focus:ring-brand-gold', active ? 'bg-brand-pink font-semibold' : '']
+const btn = (active: boolean) => ['h-9 rounded-full px-3 text-base transition-colors cursor-pointer', active ? 'bg-brand-dark text-white' : 'hover:bg-brand-dark/5']
 </script>
 
 <template>
   <ClientOnly>
-    <div v-if="editor" class="rounded-md border border-gray-300 bg-white focus-within:border-brand-gold">
-      <div class="flex flex-wrap gap-1 border-b border-gray-200 p-1">
+    <div v-if="editor" class="bg-brand-dark/5 focus-within:bg-white focus-within:outline-2 focus-within:outline-brand-gold-ink transition-colors">
+      <div class="flex flex-wrap gap-1 p-1.5 bg-brand-dark/5">
         <button type="button" :class="btn(editor.isActive('bold'))" aria-label="Negrita" @click="editor.chain().focus().toggleBold().run()"><strong>N</strong></button>
         <button type="button" :class="btn(editor.isActive('italic'))" aria-label="Cursiva" @click="editor.chain().focus().toggleItalic().run()"><em>C</em></button>
         <button type="button" :class="btn(editor.isActive('bulletList'))" aria-label="Lista" @click="editor.chain().focus().toggleBulletList().run()">• Lista</button>
@@ -54,7 +54,7 @@ const btn = (active: boolean) => ['rounded px-2 py-1 text-sm hover:bg-brand-pink
       <EditorContent :editor="editor" />
     </div>
     <template #fallback>
-      <p class="text-sm text-gray-500">Cargando el editor…</p>
+      <p class="text-brand-soft">Cargando el editor…</p>
     </template>
   </ClientOnly>
 </template>

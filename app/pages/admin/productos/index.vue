@@ -24,58 +24,60 @@ async function toggle(row: Row) {
   }
   await refresh()
 }
-
-const input = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-gold focus:outline-none focus:ring-1 focus:ring-brand-gold'
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div class="flex items-center justify-between gap-4">
-      <h1 class="text-2xl font-bold font-serif text-brand-dark">Productos</h1>
-      <NuxtLink to="/admin/productos/nuevo" class="rounded-md bg-brand-dark px-4 py-2 text-sm font-medium text-white hover:bg-brand-gold transition-colors">Nuevo producto</NuxtLink>
+  <div class="space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h1 class="adm-h1">Productos</h1>
+      <NuxtLink to="/admin/productos/nuevo" class="adm-btn">Nuevo producto</NuxtLink>
     </div>
 
-    <p v-if="message || loadError" role="alert" class="text-sm text-red-700">
+    <p v-if="message || loadError" role="alert" class="adm-error">
       {{ message || (loadError?.statusCode === 403 ? 'Tu cuenta ya no tiene acceso al panel.' : 'No se han podido cargar los productos.') }}
     </p>
 
-    <input v-model="search" :class="[input, 'sm:max-w-sm']" type="search" placeholder="Buscar por título" aria-label="Buscar por título">
+    <input v-model="search" class="adm-field rounded-full sm:max-w-sm" type="search" placeholder="Buscar por título" aria-label="Buscar por título">
 
-    <ul class="space-y-2 sm:hidden">
-      <li v-for="r in rows" :key="r.id" class="flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm">
-        <img v-if="r.image" :src="imageUrl(r.image, 120)" alt="" class="size-16 rounded object-cover">
-        <div v-else class="size-16 rounded bg-gray-100" />
-        <div class="min-w-0 grow">
-          <NuxtLink :to="`/admin/productos/${r.id}`" class="block truncate font-medium text-brand-dark">{{ r.title }}</NuxtLink>
-          <p class="text-sm text-gray-600">{{ formatPrice(r.priceCents) }}</p>
-          <p class="truncate text-xs text-gray-500">{{ r.categories.join(', ') || 'Sin categoría' }}</p>
+    <ul class="space-y-2 md:hidden">
+      <li v-for="r in rows" :key="r.id" class="flex items-center gap-4 bg-brand-dark/[0.03] p-3">
+        <div class="size-16 shrink-0 p-1.5" :class="tileField(r.id)">
+          <img v-if="r.image" :src="imageUrl(r.image, 120)" alt="" class="size-full object-cover">
         </div>
-        <label class="flex items-center gap-1 text-xs">
-          <input type="checkbox" :checked="r.visible" @change="toggle(r)"> Visible
+        <div class="min-w-0 grow">
+          <NuxtLink :to="`/admin/productos/${r.id}`" class="block truncate text-xl">{{ r.title }}</NuxtLink>
+          <p class="text-brand-soft"><span class="tabular-nums">{{ formatPrice(r.priceCents) }}</span> · {{ r.categories.join(', ') || 'Sin categoría' }}</p>
+        </div>
+        <label class="flex items-center gap-2 text-base">
+          <input type="checkbox" class="size-5" :checked="r.visible" @change="toggle(r)"> Visible
         </label>
       </li>
     </ul>
 
-    <table class="hidden w-full rounded-lg bg-white text-left text-sm shadow-sm sm:table">
-      <thead class="border-b border-gray-200 text-gray-500">
+    <table class="hidden md:table w-full text-left border-separate border-spacing-y-1">
+      <thead class="text-base text-brand-soft">
         <tr>
-          <th class="p-3"><span class="sr-only">Foto</span></th>
-          <th class="p-3">Título</th>
-          <th class="p-3">Precio</th>
-          <th class="p-3">Categorías</th>
-          <th class="p-3">Visible</th>
+          <th class="px-4 pb-2 font-normal"><span class="sr-only">Foto</span></th>
+          <th class="px-4 pb-2 font-normal">Título</th>
+          <th class="px-4 pb-2 font-normal text-right">Precio</th>
+          <th class="px-4 pb-2 font-normal">Categorías</th>
+          <th class="px-4 pb-2 font-normal">Visible</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="r in rows" :key="r.id" class="border-b border-gray-100 last:border-0">
-          <td class="p-3"><img v-if="r.image" :src="imageUrl(r.image, 120)" alt="" class="size-12 rounded object-cover"></td>
-          <td class="p-3"><NuxtLink :to="`/admin/productos/${r.id}`" class="font-medium text-brand-dark hover:text-brand-gold">{{ r.title }}</NuxtLink></td>
-          <td class="p-3">{{ formatPrice(r.priceCents) }}</td>
-          <td class="p-3">{{ r.categories.join(', ') }}</td>
-          <td class="p-3"><input type="checkbox" :checked="r.visible" :aria-label="`Visible: ${r.title}`" @change="toggle(r)"></td>
+        <tr v-for="r in rows" :key="r.id" class="bg-brand-dark/[0.03] hover:bg-brand-dark/[0.06] transition-colors">
+          <td class="p-2 w-20">
+            <div class="size-16 p-1.5" :class="tileField(r.id)">
+              <img v-if="r.image" :src="imageUrl(r.image, 120)" alt="" class="size-full object-cover">
+            </div>
+          </td>
+          <td class="p-4"><NuxtLink :to="`/admin/productos/${r.id}`" class="underline-offset-4 decoration-brand-gold hover:underline">{{ r.title }}</NuxtLink></td>
+          <td class="p-4 text-right tabular-nums">{{ formatPrice(r.priceCents) }}</td>
+          <td class="p-4 text-brand-soft">{{ r.categories.join(', ') }}</td>
+          <td class="p-4"><input type="checkbox" class="size-5 cursor-pointer" :checked="r.visible" :aria-label="`Visible: ${r.title}`" @change="toggle(r)"></td>
         </tr>
       </tbody>
     </table>
-    <p v-if="!rows.length" class="text-sm text-gray-500">No hay productos.</p>
+    <p v-if="!rows.length" class="text-brand-soft">No hay productos.</p>
   </div>
 </template>

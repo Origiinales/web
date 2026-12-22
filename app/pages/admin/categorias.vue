@@ -50,36 +50,35 @@ const move = (index: number, delta: number) => {
   ids.splice(index + delta, 0, id!)
   return run(() => call('/api/admin/categories/order', { method: 'PUT', body: { ids } }))
 }
-
-const input = 'min-w-0 grow rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-gold focus:outline-none focus:ring-1 focus:ring-brand-gold'
-const iconBtn = 'rounded-md p-2 text-gray-500 hover:bg-brand-pink hover:text-brand-dark disabled:opacity-30 focus:outline-none focus:ring-2 focus:ring-brand-gold'
 </script>
 
 <template>
-  <div class="max-w-2xl space-y-6">
-    <h1 class="text-2xl font-bold font-serif text-brand-dark">Categorías</h1>
+  <div class="max-w-2xl space-y-8">
+    <h1 class="adm-h1">Categorías</h1>
 
-    <p v-if="message || loadError" role="alert" class="text-sm text-red-700">
+    <p v-if="message || loadError" role="alert" class="adm-error">
       {{ message || (loadError?.statusCode === 403 ? 'Tu cuenta ya no tiene acceso al panel.' : 'No se han podido cargar las categorías.') }}
     </p>
 
-    <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="add">
-      <input v-model="newName" :class="input" placeholder="Nueva categoría" aria-label="Nombre de la nueva categoría" maxlength="80">
-      <button type="submit" class="rounded-md bg-brand-dark px-4 py-2 text-sm font-medium text-white hover:bg-brand-gold transition-colors">
-        Añadir
-      </button>
+    <form class="adm-panel flex flex-col gap-3 sm:flex-row" @submit.prevent="add">
+      <input v-model="newName" class="adm-field bg-white" placeholder="Nueva categoría" aria-label="Nombre de la nueva categoría" maxlength="80">
+      <button type="submit" class="adm-btn shrink-0">Añadir</button>
     </form>
 
-    <ul class="space-y-2">
-      <li v-for="(c, i) in list" :key="c.id" class="flex flex-col gap-2 rounded-lg bg-white p-3 shadow-sm sm:flex-row sm:items-center">
-        <input v-model="c.name" :class="input" :aria-label="`Nombre de ${c.name}`" maxlength="80" @change="rename(c)">
+    <ul class="space-y-1">
+      <li v-for="(c, i) in list" :key="c.id" class="flex flex-col gap-2 bg-brand-dark/[0.03] p-2 sm:flex-row sm:items-center">
+        <input v-model="c.name" class="adm-field bg-transparent" :aria-label="`Nombre de ${c.name}`" maxlength="80" @change="rename(c)">
         <div class="flex items-center justify-end gap-1">
-          <button type="button" :class="iconBtn" :disabled="i === 0" :aria-label="`Subir ${c.name}`" @click="move(i, -1)">↑</button>
-          <button type="button" :class="iconBtn" :disabled="i === list.length - 1" :aria-label="`Bajar ${c.name}`" @click="move(i, 1)">↓</button>
-          <button type="button" :class="iconBtn" :aria-label="`Borrar ${c.name}`" @click="remove(c)">✕</button>
+          <button type="button" class="adm-btn-quiet" :disabled="i === 0" :aria-label="`Subir ${c.name}`" @click="move(i, -1)">
+            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6 6-6 6 6" /></svg>
+          </button>
+          <button type="button" class="adm-btn-quiet" :disabled="i === list.length - 1" :aria-label="`Bajar ${c.name}`" @click="move(i, 1)">
+            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m6-6-6 6-6-6" /></svg>
+          </button>
+          <button type="button" class="adm-btn-quiet underline underline-offset-4" :aria-label="`Borrar ${c.name}`" @click="remove(c)">Borrar</button>
         </div>
       </li>
-      <li v-if="!list.length" class="text-sm text-gray-500">Aún no hay categorías.</li>
+      <li v-if="!list.length" class="text-brand-soft">Aún no hay categorías.</li>
     </ul>
   </div>
 </template>

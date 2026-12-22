@@ -37,46 +37,44 @@ async function save() {
     message.value = code === 403 ? 'Tu cuenta ya no tiene acceso al panel.' : 'No se ha podido guardar. Revisa los datos e inténtalo de nuevo.'
   }
 }
-
-const input = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-gold focus:outline-none focus:ring-1 focus:ring-brand-gold'
 </script>
 
 <template>
-  <div class="max-w-xl space-y-6">
-    <h1 class="text-2xl font-bold font-serif text-brand-dark">Ajustes</h1>
+  <div class="max-w-2xl space-y-8">
+    <h1 class="adm-h1">Ajustes</h1>
 
-    <p v-if="loadError" role="alert" class="text-sm text-red-700">
+    <p v-if="loadError" role="alert" class="adm-error">
       {{ loadError.statusCode === 403 ? 'Tu cuenta ya no tiene acceso al panel.' : 'No se han podido cargar los ajustes.' }}
     </p>
 
-    <form class="space-y-4 rounded-lg bg-white p-4 shadow-sm sm:p-6" novalidate @submit.prevent="save">
-      <label class="block space-y-1">
-        <span class="text-sm font-medium text-brand-dark">Precio de envío (€)</span>
-        <input v-model="shipping" :class="input" inputmode="decimal" :aria-invalid="!!errors.shipping">
-        <span v-if="errors.shipping" role="alert" class="text-sm text-red-700">{{ errors.shipping }}</span>
+    <form class="adm-panel space-y-6" novalidate @submit.prevent="save">
+      <div class="grid gap-6 sm:grid-cols-2">
+        <label class="block">
+          <span class="adm-label">Precio de envío (€)</span>
+          <input v-model="shipping" class="adm-field bg-white" inputmode="decimal" :aria-invalid="!!errors.shipping">
+          <span v-if="errors.shipping" role="alert" class="adm-field-error">{{ errors.shipping }}</span>
+        </label>
+        <label class="block">
+          <span class="adm-label">Envío gratis desde (€)</span>
+          <input v-model="threshold" class="adm-field bg-white" inputmode="decimal" :aria-invalid="!!errors.threshold">
+          <span v-if="errors.threshold" role="alert" class="adm-field-error">{{ errors.threshold }}</span>
+        </label>
+      </div>
+      <label class="block">
+        <span class="adm-label">WhatsApp</span>
+        <input v-model="whatsapp" class="adm-field bg-white" inputmode="numeric" placeholder="34600111222" :aria-invalid="!!errors.whatsapp">
+        <span class="mt-1 block text-base text-brand-soft">Solo números, con el 34 delante.</span>
+        <span v-if="errors.whatsapp" role="alert" class="adm-field-error">{{ errors.whatsapp }}</span>
       </label>
-      <label class="block space-y-1">
-        <span class="text-sm font-medium text-brand-dark">Envío gratis desde (€)</span>
-        <input v-model="threshold" :class="input" inputmode="decimal" :aria-invalid="!!errors.threshold">
-        <span v-if="errors.threshold" role="alert" class="text-sm text-red-700">{{ errors.threshold }}</span>
-      </label>
-      <label class="block space-y-1">
-        <span class="text-sm font-medium text-brand-dark">WhatsApp</span>
-        <input v-model="whatsapp" :class="input" inputmode="numeric" placeholder="34600111222" :aria-invalid="!!errors.whatsapp">
-        <span class="text-xs text-gray-500">Solo números, con el 34 delante.</span>
-        <span v-if="errors.whatsapp" role="alert" class="block text-sm text-red-700">{{ errors.whatsapp }}</span>
-      </label>
-      <label class="block space-y-1">
-        <span class="text-sm font-medium text-brand-dark">Email de avisos</span>
-        <input v-model="email" :class="input" type="email" required>
+      <label class="block">
+        <span class="adm-label">Email de avisos</span>
+        <input v-model="email" class="adm-field bg-white" type="email" required>
       </label>
 
-      <p v-if="message" role="alert" class="text-sm text-red-700">{{ message }}</p>
-      <p v-if="saved" role="status" class="text-sm text-green-700">Ajustes guardados.</p>
+      <p v-if="message" role="alert" class="adm-error">{{ message }}</p>
+      <p v-if="saved" role="status" class="adm-ok">Ajustes guardados.</p>
 
-      <button type="submit" class="w-full rounded-md bg-brand-dark px-4 py-2 text-sm font-medium text-white hover:bg-brand-gold transition-colors sm:w-auto">
-        Guardar
-      </button>
+      <button type="submit" class="adm-btn w-full sm:w-auto">Guardar</button>
     </form>
   </div>
 </template>

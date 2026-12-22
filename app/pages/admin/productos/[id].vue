@@ -84,69 +84,82 @@ async function remove() {
     fail(e)
   }
 }
-
-const input = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-gold focus:outline-none focus:ring-1 focus:ring-brand-gold'
 </script>
 
 <template>
-  <div class="max-w-2xl space-y-6">
-    <NuxtLink to="/admin/productos" class="text-sm text-gray-600 hover:text-brand-gold">← Productos</NuxtLink>
-    <h1 class="text-2xl font-bold font-serif text-brand-dark">{{ isNew ? 'Nuevo producto' : 'Editar producto' }}</h1>
+  <div class="space-y-8">
+    <NuxtLink to="/admin/productos" class="adm-back"><span aria-hidden="true">←</span> Productos</NuxtLink>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h1 class="adm-h1">{{ isNew ? 'Nuevo producto' : product?.title || 'Editar producto' }}</h1>
+      <NuxtLink v-if="product?.visible" :to="`/tienda/${product.slug}`" class="text-brand-soft underline underline-offset-4 hover:text-brand-dark">Ver en la tienda</NuxtLink>
+    </div>
 
-    <p v-if="loadError" role="alert" class="text-sm text-red-700">
+    <p v-if="loadError" role="alert" class="adm-error">
       {{ loadError.statusCode === 403 ? 'Tu cuenta ya no tiene acceso al panel.' : 'No se ha podido cargar el producto.' }}
     </p>
 
-    <form v-else class="space-y-5" novalidate @submit.prevent="save">
-      <label class="block text-sm">
-        <span class="font-medium">Título</span>
-        <input v-model="form.title" :class="input" maxlength="200" required>
-        <span v-if="errors.title" role="alert" class="text-red-700">{{ errors.title }}</span>
-      </label>
+    <div v-else class="grid gap-10 lg:grid-cols-12 lg:gap-16 items-start">
+      <form class="lg:col-span-7 space-y-6" novalidate @submit.prevent="save">
+        <label class="block">
+          <span class="adm-label">Título</span>
+          <input v-model="form.title" class="adm-field" maxlength="200" required>
+          <span v-if="errors.title" role="alert" class="adm-field-error">{{ errors.title }}</span>
+        </label>
 
-      <label class="block text-sm">
-        <span class="font-medium">Precio (€)</span>
-        <input v-model="form.price" :class="input" inputmode="decimal" placeholder="12,90">
-        <span v-if="errors.price" role="alert" class="text-red-700">{{ errors.price }}</span>
-      </label>
-
-      <div class="text-sm">
-        <span class="font-medium">Descripción</span>
-        <AdminRichTextEditor v-model="form.descriptionHtml" />
-      </div>
-
-      <fieldset class="text-sm">
-        <legend class="font-medium">Categorías</legend>
-        <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-          <label v-for="c in categories ?? []" :key="c.id" class="flex items-center gap-1">
-            <input v-model="form.categoryIds" type="checkbox" :value="c.id"> {{ c.name }}
+        <div class="grid gap-6 sm:grid-cols-3">
+          <label class="block">
+            <span class="adm-label">Precio (€)</span>
+            <input v-model="form.price" class="adm-field" inputmode="decimal" placeholder="12,90">
+            <span v-if="errors.price" role="alert" class="adm-field-error">{{ errors.price }}</span>
           </label>
+          <label class="block">
+            <span class="adm-label">Cantidad mínima</span>
+            <input v-model="form.minQuantity" class="adm-field" inputmode="numeric">
+          </label>
+          <label class="block">
+            <span class="adm-label">Cantidad máxima</span>
+            <input v-model="form.maxQuantity" class="adm-field" inputmode="numeric" placeholder="Sin máximo">
+          </label>
+          <span v-if="errors.quantity" role="alert" class="adm-field-error sm:col-span-3 -mt-4">{{ errors.quantity }}</span>
         </div>
-      </fieldset>
 
-      <label class="flex items-center gap-2 text-sm"><input v-model="form.isCustomizable" type="checkbox"> Personalizable</label>
+        <div>
+          <span class="adm-label">Descripción</span>
+          <AdminRichTextEditor v-model="form.descriptionHtml" />
+        </div>
 
-      <div class="grid grid-cols-2 gap-3 text-sm">
-        <label class="block"><span class="font-medium">Cantidad mínima</span><input v-model="form.minQuantity" :class="input" inputmode="numeric"></label>
-        <label class="block"><span class="font-medium">Cantidad máxima</span><input v-model="form.maxQuantity" :class="input" inputmode="numeric" placeholder="Sin máximo"></label>
-        <span v-if="errors.quantity" role="alert" class="col-span-2 text-red-700">{{ errors.quantity }}</span>
-      </div>
+        <fieldset>
+          <legend class="adm-label">Categorías</legend>
+          <div class="flex flex-wrap gap-2">
+            <label
+              v-for="c in categories ?? []"
+              :key="c.id"
+              class="inline-flex items-center h-11 px-5 rounded-full bg-brand-dark/5 hover:bg-brand-dark/10 has-checked:bg-brand-dark has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-gold-ink cursor-pointer transition-colors"
+            >
+              <input v-model="form.categoryIds" type="checkbox" :value="c.id" class="sr-only"> {{ c.name }}
+            </label>
+          </div>
+        </fieldset>
 
-      <label class="flex items-center gap-2 text-sm"><input v-model="form.visible" type="checkbox"> Visible en la tienda</label>
+        <div class="space-y-3">
+          <label class="flex items-center gap-3 cursor-pointer"><input v-model="form.isCustomizable" type="checkbox" class="size-5"> Personalizable</label>
+          <label class="flex items-center gap-3 cursor-pointer"><input v-model="form.visible" type="checkbox" class="size-5"> Visible en la tienda</label>
+        </div>
 
-      <p v-if="message" role="alert" class="text-sm text-red-700">{{ message }}</p>
-      <p v-if="saved" role="status" class="text-sm text-green-700">Guardado.</p>
+        <p v-if="message" role="alert" class="adm-error">{{ message }}</p>
+        <p v-if="saved" role="status" class="adm-ok">Guardado.</p>
 
-      <div class="flex gap-3">
-        <button type="submit" class="rounded-md bg-brand-dark px-4 py-2 text-sm font-medium text-white hover:bg-brand-gold transition-colors">Guardar</button>
-        <button v-if="!isNew" type="button" class="rounded-md px-4 py-2 text-sm text-red-700 hover:bg-red-50" @click="remove">Borrar producto</button>
-      </div>
-    </form>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button type="submit" class="adm-btn">Guardar</button>
+          <button v-if="!isNew" type="button" class="adm-btn-quiet px-5 text-red-800 hover:text-red-900 hover:bg-brand-pink" @click="remove">Borrar producto</button>
+        </div>
+      </form>
 
-    <section v-if="!isNew && product" class="space-y-2">
-      <h2 class="text-lg font-bold font-serif text-brand-dark">Fotos</h2>
-      <AdminProductImages :product-id="product.id" :images="product.images" @changed="refresh" />
-    </section>
-    <p v-else-if="isNew" class="text-sm text-gray-500">Guarda el producto para poder añadir fotos.</p>
+      <section class="lg:col-span-5 adm-card space-y-4">
+        <h2 class="adm-h2">Fotos</h2>
+        <AdminProductImages v-if="!isNew && product" :product-id="product.id" :images="product.images" @changed="refresh" />
+        <p v-else class="text-brand-soft">Guarda el producto para poder añadir fotos.</p>
+      </section>
+    </div>
   </div>
 </template>

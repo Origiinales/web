@@ -52,62 +52,71 @@ async function toggle(d: Discount) {
   }
   await refresh()
 }
-
-const field = 'rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-gold focus:outline-none focus:ring-1 focus:ring-brand-gold'
 </script>
 
 <template>
-  <div class="space-y-6">
-    <h1 class="text-2xl font-bold font-serif text-brand-dark">Descuentos</h1>
-    <p class="text-sm text-gray-600">Los códigos no hacen gratis el envío.</p>
+  <div class="space-y-8">
+    <div>
+      <h1 class="adm-h1">Descuentos</h1>
+      <p class="mt-3 text-brand-soft">Los códigos no hacen gratis el envío.</p>
+    </div>
 
-    <p v-if="message || loadError" role="alert" class="text-sm text-red-700">
+    <p v-if="message || loadError" role="alert" class="adm-error">
       {{ message || (loadError?.statusCode === 403 ? 'Tu cuenta ya no tiene acceso al panel.' : 'No se han podido cargar los códigos.') }}
     </p>
 
-    <form class="grid gap-3 rounded-lg bg-white p-4 shadow-sm sm:grid-cols-2" @submit.prevent="create">
-      <label class="flex flex-col gap-1 text-sm">Código
-        <input v-model="form.code" :class="field" maxlength="30" required placeholder="BODA10">
-      </label>
-      <label class="flex flex-col gap-1 text-sm">Tipo
-        <select v-model="form.kind" :class="field">
-          <option value="percent">Porcentaje</option>
-          <option value="amount">Importe fijo</option>
-        </select>
-      </label>
-      <label class="flex flex-col gap-1 text-sm">{{ form.kind === 'percent' ? 'Descuento (%)' : 'Descuento (€)' }}
-        <input v-model="form.value" :class="field" inputmode="decimal" required>
-      </label>
-      <label class="flex flex-col gap-1 text-sm">Pedido mínimo (€, opcional)
-        <input v-model="form.minimum" :class="field" inputmode="decimal">
-      </label>
-      <label class="flex flex-col gap-1 text-sm">Usos máximos (opcional)
-        <input v-model="form.maxRedemptions" :class="field" type="number" min="1" step="1">
-      </label>
-      <label class="flex flex-col gap-1 text-sm">Caduca el (opcional)
-        <input v-model="form.expiresOn" :class="field" type="date">
-      </label>
-      <div class="sm:col-span-2">
-        <button type="submit" class="rounded-md bg-brand-dark px-4 py-2 text-sm font-medium text-white hover:bg-brand-gold transition-colors">Crear código</button>
-      </div>
-    </form>
-
-    <ul class="space-y-2">
-      <li v-for="d in items" :key="d.id" class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-3 shadow-sm">
-        <div class="text-sm">
-          <p class="font-medium text-brand-dark">{{ d.code }} · {{ discountLabel(d) }}</p>
-          <p class="text-gray-600">
-            Usos: {{ usesLabel(d) }}
-            <template v-if="d.expiresAt"> · Caduca: {{ date(d.expiresAt) }}</template>
-            <template v-if="d.minimumCents"> · Mínimo: {{ formatPrice(d.minimumCents) }}</template>
-          </p>
-        </div>
-        <label class="flex items-center gap-2 text-sm">
-          <input type="checkbox" role="switch" :checked="d.active" @change="toggle(d)">
-          {{ d.active ? 'Activo' : 'Inactivo' }}
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-16 items-start">
+      <form class="adm-panel lg:col-span-5 lg:order-last grid gap-5 sm:grid-cols-2" @submit.prevent="create">
+        <h2 class="adm-h2 sm:col-span-2">Nuevo código</h2>
+        <label class="block">
+          <span class="adm-label">Código</span>
+          <input v-model="form.code" class="adm-field bg-white uppercase" maxlength="30" required placeholder="BODA10">
         </label>
-      </li>
-      <li v-if="items && !items.length" class="text-sm text-gray-500">Aún no hay códigos.</li>
-    </ul>
+        <label class="block">
+          <span class="adm-label">Tipo</span>
+          <select v-model="form.kind" class="adm-field bg-white">
+            <option value="percent">Porcentaje</option>
+            <option value="amount">Importe fijo</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="adm-label">{{ form.kind === 'percent' ? 'Descuento (%)' : 'Descuento (€)' }}</span>
+          <input v-model="form.value" class="adm-field bg-white" inputmode="decimal" required>
+        </label>
+        <label class="block">
+          <span class="adm-label">Pedido mínimo (€, opcional)</span>
+          <input v-model="form.minimum" class="adm-field bg-white" inputmode="decimal">
+        </label>
+        <label class="block">
+          <span class="adm-label">Usos máximos (opcional)</span>
+          <input v-model="form.maxRedemptions" class="adm-field bg-white" type="number" min="1" step="1">
+        </label>
+        <label class="block">
+          <span class="adm-label">Caduca el (opcional)</span>
+          <input v-model="form.expiresOn" class="adm-field bg-white" type="date">
+        </label>
+        <div class="sm:col-span-2">
+          <button type="submit" class="adm-btn">Crear código</button>
+        </div>
+      </form>
+
+      <ul class="lg:col-span-7 space-y-1">
+        <li v-for="d in items" :key="d.id" class="flex flex-wrap items-center justify-between gap-3 bg-brand-dark/[0.03] p-4 sm:px-5" :class="{ 'text-brand-soft': !d.active }">
+          <div>
+            <p class="text-xl"><span class="tracking-wide">{{ d.code }}</span> · <span class="tabular-nums">{{ discountLabel(d) }}</span></p>
+            <p class="text-base text-brand-soft">
+              Usos: {{ usesLabel(d) }}
+              <template v-if="d.expiresAt"> · Caduca: {{ date(d.expiresAt) }}</template>
+              <template v-if="d.minimumCents"> · Mínimo: {{ formatPrice(d.minimumCents) }}</template>
+            </p>
+          </div>
+          <label class="flex items-center gap-2 text-base cursor-pointer">
+            <input type="checkbox" role="switch" class="size-5 cursor-pointer" :checked="d.active" @change="toggle(d)">
+            {{ d.active ? 'Activo' : 'Inactivo' }}
+          </label>
+        </li>
+        <li v-if="items && !items.length" class="text-brand-soft">Aún no hay códigos.</li>
+      </ul>
+    </div>
   </div>
 </template>

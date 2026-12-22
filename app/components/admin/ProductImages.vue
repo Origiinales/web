@@ -65,29 +65,35 @@ const remove = (image: Image) => {
   return run(() => call(`${base.value}/${image.id}`, { method: 'DELETE' }))
 }
 
-const btn = 'rounded-md px-2 py-1 text-xs text-gray-600 hover:bg-brand-pink disabled:opacity-30 focus:outline-none focus:ring-2 focus:ring-brand-gold'
+const btn = 'adm-btn-quiet px-2'
 </script>
 
 <template>
-  <div class="space-y-3">
-    <p v-if="message" role="alert" class="text-sm text-red-700">{{ message }}</p>
-    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <li v-for="(image, i) in images" :key="image.id" class="rounded-lg bg-white p-2 shadow-sm">
-        <img :src="imageUrl(image.blobKey, 300)" :alt="`Foto ${i + 1}`" class="aspect-square w-full rounded object-cover">
-        <p v-if="i === 0" class="mt-1 text-xs font-semibold text-brand-dark">Principal</p>
-        <div class="mt-1 flex flex-wrap gap-1">
+  <div class="space-y-4">
+    <p v-if="message" role="alert" class="adm-error">{{ message }}</p>
+    <ul class="grid grid-cols-2 gap-3">
+      <li v-for="(image, i) in images" :key="image.id">
+        <div class="relative aspect-square p-[8%]" :class="tileField(productId)">
+          <img :src="imageUrl(image.blobKey, 300)" :alt="`Foto ${i + 1}`" class="size-full object-cover">
+          <span v-if="i === 0" class="absolute top-2 left-2 rounded-full bg-brand-dark px-3 py-0.5 text-sm text-white">Principal</span>
+          <button v-else type="button" class="absolute top-2 left-2 rounded-full bg-white/90 px-3 py-0.5 text-sm hover:bg-white cursor-pointer" @click="move(i, 0)">Hacer principal</button>
+        </div>
+        <div class="mt-1 flex flex-wrap items-center gap-0.5 text-base">
           <button type="button" :class="btn" :disabled="i === 0" :aria-label="`Mover la foto ${i + 1} a la izquierda`" @click="move(i, i - 1)">←</button>
           <button type="button" :class="btn" :disabled="i === images.length - 1" :aria-label="`Mover la foto ${i + 1} a la derecha`" @click="move(i, i + 1)">→</button>
-          <button v-if="i > 0" type="button" :class="btn" @click="move(i, 0)">Hacer principal</button>
-          <button type="button" :class="btn" :aria-label="`Borrar la foto ${i + 1}`" @click="remove(image)">Borrar</button>
+          <button type="button" :class="btn" class="ml-auto" :aria-label="`Borrar la foto ${i + 1}`" @click="remove(image)">Borrar</button>
         </div>
       </li>
     </ul>
-    <p v-if="!images.length" class="text-sm text-gray-500">Aún no hay fotos.</p>
-    <label class="block text-sm">
-      <span class="font-medium">Añadir fotos</span>
-      <input type="file" multiple accept="image/jpeg,image/png,image/webp" :disabled="uploading" class="mt-1 block w-full text-sm" @change="upload">
+    <p v-if="!images.length" class="text-brand-soft">Aún no hay fotos.</p>
+    <label
+      class="flex flex-col items-center justify-center gap-1 px-5 py-8 text-center bg-white/70 hover:bg-white cursor-pointer transition-colors has-focus-visible:outline-2 has-focus-visible:outline-brand-gold-ink"
+      :class="{ 'opacity-50 cursor-wait': uploading }"
+    >
+      <span>Añadir fotos</span>
+      <span class="text-base text-brand-soft">JPG, PNG o WebP. Puedes elegir varias.</span>
+      <input type="file" multiple accept="image/jpeg,image/png,image/webp" :disabled="uploading" class="sr-only" @change="upload">
     </label>
-    <p v-if="progress" role="status" class="text-sm text-gray-600">{{ progress }}</p>
+    <p v-if="progress" role="status" class="text-brand-soft">{{ progress }}</p>
   </div>
 </template>
