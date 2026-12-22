@@ -153,8 +153,8 @@ const showcase = computed(() => rest.value.slice(0, 9))
         <h2 class="text-[clamp(2rem,1.4rem+2.4vw,3.5rem)] leading-tight tracking-[-0.015em]">Hola, soy Laura</h2>
         <div class="mt-6 space-y-4 text-xl leading-relaxed max-w-[52ch]">
           <p>
-            Detrás de Origiinales estoy yo: preparo cada detalle a mano y lo personalizo con los nombres, la fecha
-            o la frase que queráis para vuestro día.
+            Detrás de Origiinales estoy yo: preparo cada detalle con mimo y lo personalizo con los nombres, la fecha
+            o la frase que quieras para tu día.
           </p>
           <p>
             Si buscas algo que no está en la tienda, cuéntamelo y lo diseñamos juntos.
