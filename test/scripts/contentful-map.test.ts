@@ -33,6 +33,24 @@ describe('mapContentfulProduct', () => {
   it('returns a null category when the product has none', () => {
     expect(mapContentfulProduct(entry()).categorySlug).toBeNull()
   })
+  it('adds the accent to Hellín in titles and category names', () => {
+    expect(mapContentfulProduct(entry({ titulo: 'Mochila de Hellin' })).product.title).toBe('Mochila de Hellín')
+    expect(mapContentfulProduct(entry({ titulo: 'Tote Bag Hellinera' })).product.title).toBe('Tote Bag Hellinera')
+    expect(mapContentfulCategory({ sys: { id: 'c' }, fields: { nombre: 'Hellin', slug: 'hellin' } })).toEqual({ name: 'Hellín', slug: 'hellin' })
+  })
+
+  it('removes the leftover AI text from the Puzle Padrino description', () => {
+    const node = (nodeType: string, value: string) => ({ nodeType, data: {}, content: [{ nodeType: 'text', value, marks: [], data: {} }] })
+    const descripcion = { nodeType: 'document', data: {}, content: [
+      node('paragraph', 'Aquí tienes las opciones de descripción para el puzzle.'),
+      node('heading-3', 'Opción 1: Enfoque "El Mensaje Sorpresa" (Emocional)'),
+      node('paragraph', 'Título: Una pregunta inolvidable'),
+      node('paragraph', 'Hay noticias que no se pueden dar de cualquier manera.'),
+    ] }
+    expect(mapContentfulProduct(entry({ slug: 'puzle-padrino', descripcion })).product.descriptionHtml)
+      .toBe('<p>Una pregunta inolvidable</p><p>Hay noticias que no se pueden dar de cualquier manera.</p>')
+  })
+
   it('replaces the default Contentful slug with one from the title', () => {
     expect(mapContentfulProduct(entry({ titulo: 'Marca  Silla Comunión ', slug: 'untitled-entry-2026-02-22-at-07-20-51' })).product.slug).toBe('marca-silla-comunion')
   })
