@@ -7,6 +7,11 @@ describe('content fixes', () => {
       .toBe('<p>¿Quieres ser mi Madrina?</p><p>- Huesito, nombre, fecha y láser.</p>')
   })
 
+  it('ends list items with a full stop', () => {
+    expect(fixDescription('x', '<ul><li><p>Uno</p></li><li><p>Dos.</p></li></ul><p>- Tres</p><p>- Cuatro:</p><p>Título</p>'))
+      .toBe('<ul><li><p>Uno.</p></li><li><p>Dos.</p></li></ul><p>- Tres.</p><p>- Cuatro:</p><p>Título</p>')
+  })
+
   it('applies the fixes of each product', () => {
     expect(fixDescription('manualidad-de-san-valentin-gnomos', '<li><p>Set de 6 botes de pintura acrílica (colores: negro, rojo, rosa, blanco, verde y cola).</p></li>'))
       .toBe('<li><p>Set de 6 botes: pintura acrílica (negro, rojo, rosa, blanco y verde) y cola.</p></li>')

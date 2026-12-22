@@ -38,18 +38,21 @@ const NAME_FIXES: Record<string, string> = {
 const DESCRIPTION_FIXES: Record<string, Fix[]> = {
   'puzle-padrino': [['Puzzle para pedirle que sea el Padrino', 'puzle para pedirle que sea el padrino'], [/^<p>Aquí tienes las opciones.*?<\/p>Opción 1:[^<]*/g, ''], ['<p>Título: ', '<p>']],
   'cartel-bienvenida': [['vichi', 'vichí']],
-  'puerta-del-ratoncito-perez': [['cuadros vichy', 'cuadros vichí']],
+  'puerta-del-ratoncito-perez': [['Cajita porta-dientes', 'Cajita portadientes'], ['tonos pasteles', 'tonos pastel'], ['cuadros vichy', 'cuadros vichí']],
   'manualidad-de-san-valentin-gnomos': [['2 Figuras de gnomos', '2 figuras de gnomos'], ['2 Pinceles de precisión', '2 pinceles de precisión'], ['Set de 6 botes de pintura acrílica (colores: negro, rojo, rosa, blanco, verde y cola).', 'Set de 6 botes: pintura acrílica (negro, rojo, rosa, blanco y verde) y cola.']],
   'llavero': [
-    ['para hacer de marca sitios y detalle .', 'para usar como marcasitios y como detalle.'],
+    ['es el detalle ideal para hacer de marca sitios y detalle .', 'es ideal como marcasitios y como detalle para los invitados.'],
+    ['para proteger el vinilo y la dureza del material', 'para proteger el vinilo y dar más dureza al material'],
     ['ponpom', 'pompón'],
     ['tópicos blancos', 'topitos blancos'],
     ['recuerdo practico', 'recuerdo práctico'],
   ],
   'cono-de-arroz': [['con mino y', 'con mimo y'], ['combinan, sencillez', 'combinan sencillez']],
-  'palillos-personalizados': [['acabado. para darle', 'acabado, para darle']],
-  'puzzle-madrina': [['Puzzle de Madera para Pedidas Especiales', 'puzle de madera para pedidas especiales']],
+  'palillos-personalizados': [['para darle un toque', 'para darles un toque'], ['acabado. para darle', 'acabado, para darle']],
+  'puzzle-madrina': [['"¿Quieres ser mi Madrina?"', '"¿Quieres ser mi madrina?"'], ['Puzzle de Madera para Pedidas Especiales', 'puzle de madera para pedidas especiales']],
   'cartel-decorativo-cuadro': [
+    ['elementos que le definen', 'elementos que lo definen'],
+    ['al máximo al protagonista </p>', 'al máximo al protagonista.</p>'],
     ['Cuadro de Comunión Personalizado – Un Recuerdo Único de su Gran Día', 'Cuadro de comunión personalizado: un recuerdo único de su gran día'],
     ['Ilustración Exclusiva:', 'Ilustración exclusiva:'],
     ['Diseño Personalizado:', 'Diseño personalizado:'],
@@ -63,16 +66,18 @@ const DESCRIPTION_FIXES: Record<string, Fix[]> = {
     ['Personalización Total:', 'Personalización total:'],
     ['Versatilidad de Estilo:', 'Versatilidad de estilo:'],
   ],
-  'cartel-carteleria-metacrilato': [['escríbenos vuestra idea y nosotros lo plasmamos', 'escríbenos tu idea y nosotros la plasmamos'], ['Candy Bar', 'candy bar']],
-  'tarjeta-agradecimiento': [['<p>Tarjeta de Agradecimiento con Piruleta</p>', '<p>Tarjeta de agradecimiento con piruleta</p>'], ['en un bonito encuentro y delicioso', 'en un detalle bonito y delicioso']],
-  'cajita-de-cumpleanos': [['Cajita Personalizada Cumpleaños BB Jefazo', 'Cajita personalizada de cumpleaños BB Jefazo'], ['La temática , es personalizada a gustos del cumpleañero', 'La temática se personaliza al gusto del cumpleañero']],
+  'cartel-carteleria-metacrilato': [['diseño traslúcido', 'diseño translúcido'], ['Personalizado desde 0', 'Personalizado desde cero'], ['escríbenos vuestra idea y nosotros lo plasmamos', 'escríbenos tu idea y nosotros la plasmamos'], ['Candy Bar', 'candy bar']],
+  'tarjeta-agradecimiento': [['<p>Tarjeta de Agradecimiento con Piruleta</p>', '<p>Tarjeta de agradecimiento con piruleta</p>'], ['Incluye piruleta integrada en el diseño convirtiéndola en un bonito encuentro y delicioso', 'Incluye una piruleta integrada en el diseño, lo que la convierte en un detalle bonito y delicioso']],
+  'cajita-de-cumpleanos': [['-Huesito , con envoltorio', '- Huesito con envoltorio'], ['Cajita Personalizada Cumpleaños BB Jefazo', 'Cajita personalizada de cumpleaños BB Jefazo'], ['La temática , es personalizada a gustos del cumpleañero', 'La temática se personaliza al gusto del cumpleañero']],
   'pack': [
     ['todo sus accesorios', 'todos sus accesorios'],
     ['Percha a juego, a juego con los elementos anteriormente nombrados .', 'Percha a juego con los elementos anteriores:'],
     ['_Telas y maderas personalizables_', 'Telas y maderas personalizables.'],
   ],
-  'untitled-entry-2026-02-22-at-07-20-51': [['cuidado al mínimo detalle', 'cuidado hasta el último detalle']],
+  'bastidor-porta-alianzas': [['los nombres y fecha en relieve', 'los nombres y la fecha en relieve']],
+  'untitled-entry-2026-02-22-at-07-20-51': [['incluye el nombre en relieve y grabada a laser', 'incluye el nombre en relieve y está grabada a láser'], ['cuidado al mínimo detalle', 'cuidado hasta el último detalle']],
   'cuadro-marco-de-camara': [
+    ['grabado con la frase', 'grabado con las frases'],
     ['Este Origiinal marco', 'Este origiinal marco'],
     ['" Te quiero "  y " Tu sonrisa es mi foto favorita" ,', '"Te quiero" y "Tu sonrisa es mi foto favorita",'],
     ['decir " Te quiero " de', 'decir "Te quiero" de'],
@@ -83,12 +88,13 @@ const DESCRIPTION_FIXES: Record<string, Fix[]> = {
     ['lo convierte e un regalo', 'lo convierten en un regalo'],
   ],
   'pack-de-padrino': [
+    ['caja regalo', 'caja de regalo'],
     ['es una de ella.', 'es una de ellas.'],
     ['" Padrino "', '"Padrino"'],
     ['está listo para', 'está lista para'],
     ['su " Si " sea', 'su "sí" sea'],
   ],
-  'pack-madrina': [['" Madrina "', '"Madrina"']],
+  'pack-madrina': [['Además viene presentada', 'Además, viene presentada'], ['" Madrina "', '"Madrina"']],
   'tote-bag-hellinera': [['<p>Tote Bag Hellinera</p>', '<p>Tote bag hellinera</p>'], ['gastronomía y tradición y alegría', 'gastronomía, tradición y alegría']],
   'mochila-de-hellin': [['<p>Mochila Hellinera</p>', '<p>Mochila hellinera</p>']],
   'madrina': [['<p>¿ Quieres ser mi Madrina ? </p>', '<p>¿Quieres ser mi madrina?</p>'], 
@@ -102,12 +108,13 @@ const DESCRIPTION_FIXES: Record<string, Fix[]> = {
     ['Completando la inscripción personalizada a ambos lados de la pecha.', 'Se completa con la inscripción personalizada a ambos lados de la percha.'],
     ['y perfecto como para conservar', 'y perfecta para conservar'],
   ],
-  'porta-alianzas-cajita-de-arras': [['Set Porta alianzas + Caja de Arras Personalizado', 'Set portalianzas + caja de arras personalizado'], ['<p>Porta alianzas</p>', '<p>Portalianzas</p>'], ['<p>Caja de Arras</p>', '<p>Caja de arras</p>'], 
+  'porta-alianzas-cajita-de-arras': [
+    ['el nombre o la palabra', 'el nombre o las palabras'],['Set Porta alianzas + Caja de Arras Personalizado', 'Set portalianzas + caja de arras personalizado'], ['<p>Porta alianzas</p>', '<p>Portalianzas</p>'], ['<p>Caja de Arras</p>', '<p>Caja de arras</p>'], 
     ['línea elegante armoniosa', 'línea elegante y armoniosa'],
     ['¨ Si Quiero¨ , en relieva', '"Sí, quiero", en relieve'],
   ],
   'percha-de-primera-comunion': [['entre ambas aparte elegimos', 'entre ambas partes elegimos']],
-  'libro-de-firmas': [['en al tela', 'en la tela'], ['la inicial de nombre del niño', 'la inicial del nombre del niño']],
+  'libro-de-firmas': [['en al tela', 'en la tela'], ['Bolígrafo, incluye la inicial de nombre del niño', 'Bolígrafo con la inicial del nombre del niño o niña'], ['el nombre grabado.', 'el nombre grabados.'], ['- Elegir entre dos tonos', '- A elegir entre dos tonos']],
 }
 
 const SPELLING: Fix[] = [
@@ -125,6 +132,8 @@ const TIDY_HTML: Fix[] = [
   [/([¿¡(]) +/g, '$1'],
   [/,(?=[^\s\d<])/g, ', '],
   [/<p>-(?=\S)/g, '<p>- '],
+  [/([^.!?:…])<\/p><\/li>/g, '$1.</p></li>'],
+  [/(<p>- [^<]*[^.!?:…])<\/p>/g, '$1.</p>'],
 ]
 
 const apply = (text: string, fixes: Fix[]) => fixes.reduce((t, [pattern, replacement]) => t.replaceAll(pattern, replacement), text)
