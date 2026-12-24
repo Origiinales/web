@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { ORDER_STATUSES } from '../../../../shared/utils/orders'
 import { updateOrder } from '../../../lib/orders'
 import { orderShippedEmail } from '../../../lib/emails'
+import { sendOrderEmail } from '../../../lib/order-emails'
 
 const paramsSchema = z.object({ id: z.coerce.number().int().positive() })
 const bodySchema = z.object({
@@ -13,12 +14,13 @@ const bodySchema = z.object({
 export default defineEventHandler(async (event) => {
   const { id } = await getValidatedRouterParams(event, paramsSchema.parse)
   const patch = await readValidatedBody(event, bodySchema.parse)
-  const result = await updateOrder(useDb(), id, patch)
+  const db = useDb()
+  const result = await updateOrder(db, id, patch)
   if (!result) throw createError({ statusCode: 404, statusMessage: 'Pedido no encontrado.' })
   let emailError = false
   if (result.becameShipped) {
     try {
-      await sendMail({ to: result.order.customerEmail, ...orderShippedEmail(result.order) })
+      await sendOrderEmail(db, sendMail, id, { to: result.order.customerEmail, ...orderShippedEmail(result.order) })
     } catch (e) {
       console.error('Shipped email failed', e)
       emailError = true

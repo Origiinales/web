@@ -20,6 +20,15 @@ it('registers a withdrawal only when the order number and email match', async ()
   expect(await db.select().from(withdrawals)).toHaveLength(1)
 })
 
+it('accepts 3 withdrawals of one order per day', async () => {
+  const db = await createTestDb()
+  const order = (await createOrder(db, orderFromSession(paidSession())!))!
+  const input = { orderNumber: formatOrderNumber(order.id), name: 'Ana', email: order.customerEmail, details: '' }
+  for (let i = 0; i < 3; i++) expect(await createWithdrawal(db, input)).toMatchObject({ withdrawal: { orderId: order.id } })
+  expect(await createWithdrawal(db, input)).toBe('limited')
+  expect(await db.select().from(withdrawals)).toHaveLength(3)
+})
+
 it.each([['ORI-00042', 42], [' ori 42 ', 42], ['42', 42], ['0', null], ['ORI-', null], ['42x', null], ['99999999999', null]])('parses the order number %s', (text, id) => {
   expect(parseOrderNumber(text)).toBe(id)
 })

@@ -64,7 +64,7 @@ async function submit() {
           </div>
           <div class="space-y-2">
             <label for="email" class="block text-lg">Email</label>
-            <input id="email" v-model="form.email" type="email" name="email" autocomplete="email" required class="field" placeholder="tu@email.com">
+            <input id="email" v-model="form.email" type="email" name="email" autocomplete="email" required maxlength="254" class="field" placeholder="tu@email.com">
           </div>
         </div>
 

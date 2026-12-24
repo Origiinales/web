@@ -5,7 +5,7 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
   return new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, quality))
 }
 
-export async function resizeImage(file: File): Promise<File> {
+export async function resizeImage(file: File): Promise<File | null> {
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
     const { width, height } = fitWithin(bitmap.width, bitmap.height, MAX_SIDE)
@@ -19,9 +19,9 @@ export async function resizeImage(file: File): Promise<File> {
       if (png && png.size < PNG_LIMIT) return new File([png], file.name, { type: 'image/png' })
     }
     const jpeg = await toBlob(canvas, 'image/jpeg', 0.85)
-    if (!jpeg) return file
+    if (!jpeg) return null
     return new File([jpeg], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' })
   } catch {
-    return file
+    return null
   }
 }

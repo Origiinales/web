@@ -27,6 +27,8 @@ export async function saveImage(
 }
 
 export async function readImage(key: string): Promise<{ data: ArrayBuffer; contentType: string } | null> {
+  // The Blobs client resolves `..\` and `#` in the key, which would leave the store
+  if (!/^\d+\/[\w-]+$/.test(key)) return null
   const blob = await getStore(IMAGE_STORE).getWithMetadata(key, { type: 'arrayBuffer' })
   if (!blob) return null
   return { data: blob.data, contentType: String(blob.metadata.contentType ?? 'application/octet-stream') }

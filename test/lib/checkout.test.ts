@@ -67,6 +67,10 @@ describe('buildSessionParams', () => {
     expect(params.success_url).toBe('https://x.test/pedido/recibido?session_id={CHECKOUT_SESSION_ID}')
     expect(params.cancel_url).toBe('https://x.test/carrito?cancelado=1')
   })
+  it('expires after an hour, so an old price cannot be paid the next day', () => {
+    const inAnHour = Date.now() / 1000 + 3600
+    expect(Math.abs(buildSessionParams(cart, 'https://x.test').expires_at! - inAnHour)).toBeLessThan(5)
+  })
   it('names free shipping and omits description without customization', () => {
     const params = buildSessionParams({ items: [{ ...cart.items[0]!, customization: null }], shippingCents: 0 }, 'https://x.test')
     expect(params.shipping_options![0]).toMatchObject({ shipping_rate_data: { display_name: 'Envío gratuito' } })

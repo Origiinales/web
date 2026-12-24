@@ -68,7 +68,7 @@ async function save() {
       </label>
       <label class="block">
         <span class="adm-label">Email de avisos</span>
-        <input v-model="email" class="adm-field bg-white" type="email" required>
+        <input v-model="email" class="adm-field bg-white" type="email" required maxlength="254">
       </label>
 
       <p v-if="message" role="alert" class="adm-error">{{ message }}</p>

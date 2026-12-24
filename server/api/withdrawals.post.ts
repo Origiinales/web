@@ -1,20 +1,25 @@
 import { createWithdrawal, withdrawalBodySchema } from '../lib/withdrawals'
 import { withdrawalAdminEmail, withdrawalReceivedEmail } from '../lib/emails'
+import { sendOrderEmail } from '../lib/order-emails'
 import { getSettings } from '../lib/settings'
 
 export default defineEventHandler(async (event) => {
   const input = await readValidatedBody(event, withdrawalBodySchema.parse)
+  await limitByIp(event, 'withdrawal', 10)
   const db = useDb()
   const result = await createWithdrawal(db, input)
   if (!result) {
     throw createError({ statusCode: 422, statusMessage: 'No encontramos ningún pedido con ese número y ese email. Los tienes en el email de confirmación del pedido.' })
   }
+  if (result === 'limited') {
+    throw createError({ statusCode: 429, statusMessage: 'Hoy ya hemos registrado varios desistimientos de este pedido. Si necesitas cambiar algo, escríbenos por email.' })
+  }
 
   const { order, withdrawal } = result
   const adminUrl = `${useRuntimeConfig().siteUrl}/admin/pedidos/${order.id}`
   const [receipt, notice] = await Promise.allSettled([
-    sendMail({ to: order.customerEmail, ...withdrawalReceivedEmail(order, withdrawal) }),
-    getSettings(db).then(({ notifyEmail }) => sendMail({ to: notifyEmail, replyTo: order.customerEmail, ...withdrawalAdminEmail(order, withdrawal, adminUrl) })),
+    sendOrderEmail(db, sendMail, order.id, { to: order.customerEmail, ...withdrawalReceivedEmail(order, withdrawal) }),
+    getSettings(db).then(({ notifyEmail }) => sendOrderEmail(db, sendMail, order.id, { to: notifyEmail, replyTo: order.customerEmail, ...withdrawalAdminEmail(order, withdrawal, adminUrl) })),
   ])
   for (const r of [receipt, notice]) {
     if (r.status === 'rejected') console.error('Withdrawal email failed', r.reason)

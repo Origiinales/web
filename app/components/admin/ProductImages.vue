@@ -41,6 +41,7 @@ async function upload(event: Event) {
       progress.value = `Subiendo foto ${i + 1} de ${files.length}…`
       const body = new FormData()
       const small = await resizeImage(file)
+      if (!small) throw createError({ statusCode: 400, statusMessage: `No se ha podido preparar la foto «${file.name}». Guárdala como JPG o PNG e inténtalo de nuevo.` })
       body.append('file', small, small.name)
       await $fetch(base.value, { method: 'POST', body })
     }
