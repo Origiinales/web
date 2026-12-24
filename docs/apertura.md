@@ -6,7 +6,7 @@
 
 - [ ] Crear Netlify Database y Blobs en el sitio de Netlify y enlazar el sitio en local.
 - [ ] Variables de entorno en Netlify (ver `.env.example`), incluida `NUXT_APP_SECRET` (`openssl rand -base64 32`): sin ella, el login del panel da error 500.
-- [ ] Node 24 en Netlify: lo fija `.nvmrc` para la compilación y las funciones. Comprueba que no exista la variable `AWS_LAMBDA_JS_RUNTIME`, que cambiaría la versión de las funciones.
+- [ ] Node 26 en Netlify: lo fija `.nvmrc` para la compilación y las funciones. Comprueba que no exista la variable `AWS_LAMBDA_JS_RUNTIME`, que cambiaría la versión de las funciones.
 - [ ] Desplegar y comprobar que las migraciones de `netlify/database/migrations` se aplican, incluido el seed de ajustes.
 - [ ] Con `netlify dev` o desplegado, `/.netlify/images?url=/img/<clave>&w=200` redimensiona una foto real.
 - [ ] Revisar en producción el catálogo migrado de Contentful: textos, precios, categorías y fotos.
