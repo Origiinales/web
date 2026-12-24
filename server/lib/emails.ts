@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { OrderWithLines } from './orders'
-import { formatOrderNumber } from '../../shared/utils/orders'
+import type { Withdrawal } from './withdrawals'
+import { formatDateTime, formatOrderNumber } from '../../shared/utils/orders'
 import { formatPrice } from '../../shared/utils/money'
 
 export type ContactMessage = { name: string; email: string; eventType: string; date: string; message: string }
@@ -45,7 +46,7 @@ function addressBlock(order: OrderWithLines): string {
   return parts.map(escapeHtml).join('<br>')
 }
 
-export function orderReceivedEmail(order: OrderWithLines): Email {
+export function orderReceivedEmail(order: OrderWithLines, siteUrl: string): Email {
   const num = formatOrderNumber(order.id)
   return {
     subject: `Hemos recibido tu pedido ${num}`,
@@ -53,7 +54,8 @@ export function orderReceivedEmail(order: OrderWithLines): Email {
 ${linesTable(order)}
 <h2 style="font-size:16px;margin:20px 0 8px">Dirección de envío</h2>
 <p style="margin:0">${addressBlock(order)}</p>
-<p style="margin-top:20px">Te avisaremos cuando salga hacia ti.</p>`),
+<p style="margin-top:20px">Te avisaremos cuando salga hacia ti.</p>
+<p style="margin-top:20px;font-size:13px;color:#777">Tienes 14 días naturales desde que lo recibas para devolver los productos no personalizados: <a href="${escapeHtml(`${siteUrl}/desistimiento?pedido=${num}`)}">desistir del contrato aquí</a>. Los personalizados no admiten desistimiento. Más información y modelo de formulario en las <a href="${escapeHtml(`${siteUrl}/legal/condiciones-de-venta`)}">condiciones de venta</a>.</p>`),
   }
 }
 
@@ -76,6 +78,34 @@ export function newOrderAdminEmail(order: OrderWithLines, adminUrl: string): Ema
 ${linesTable(order)}
 <h2 style="font-size:16px;margin:20px 0 8px">Dirección de envío</h2>
 <p style="margin:0">${addressBlock(order)}</p>
+<p style="margin-top:20px"><a href="${escapeHtml(adminUrl)}" style="background:#C4A661;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none">Ver pedido</a></p>`),
+  }
+}
+
+function withdrawalBlock(order: OrderWithLines, w: Withdrawal): string {
+  return `<p style="margin:4px 0"><strong>Pedido:</strong> ${formatOrderNumber(order.id)}, del ${formatDateTime(order.createdAt)}</p>
+<p style="margin:4px 0"><strong>Nombre:</strong> ${escapeHtml(w.name)}</p>
+<p style="margin:4px 0"><strong>Email:</strong> ${escapeHtml(order.customerEmail)}</p>
+<p style="margin:4px 0"><strong>Presentado el:</strong> ${formatDateTime(w.createdAt)}</p>
+<p style="margin:4px 0;white-space:pre-wrap"><strong>Qué se devuelve:</strong> ${escapeHtml(w.details || 'Todo el pedido')}</p>`
+}
+
+export function withdrawalReceivedEmail(order: OrderWithLines, w: Withdrawal): Email {
+  const num = formatOrderNumber(order.id)
+  return {
+    subject: `Hemos recibido tu desistimiento del pedido ${num}`,
+    html: layout('Hemos recibido tu desistimiento', `<p>Este email es el acuse de recibo. Guárdalo.</p>
+${withdrawalBlock(order, w)}
+<p style="margin-top:20px">Te escribiremos para explicarte cómo devolverlo. Recuerda que los productos personalizados no admiten desistimiento.</p>`),
+  }
+}
+
+export function withdrawalAdminEmail(order: OrderWithLines, w: Withdrawal, adminUrl: string): Email {
+  const num = formatOrderNumber(order.id)
+  return {
+    subject: `Desistimiento del pedido ${num}`,
+    html: layout(`Desistimiento del pedido ${num}`, `${withdrawalBlock(order, w)}
+<p style="margin-top:20px">Comprueba que esté en plazo (14 días naturales desde la entrega) y que no sea un producto personalizado. Si procede, hay 14 días naturales desde hoy para devolver el dinero, y puedes esperar a recibir el producto o la prueba de que lo ha enviado.</p>
 <p style="margin-top:20px"><a href="${escapeHtml(adminUrl)}" style="background:#C4A661;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none">Ver pedido</a></p>`),
   }
 }

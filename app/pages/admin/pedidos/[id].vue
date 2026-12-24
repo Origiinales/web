@@ -8,6 +8,7 @@ type Order = {
   subtotalCents: number, shippingCents: number, discountCents: number, discountCode: string | null, totalCents: number
   trackingNumber: string | null, internalNotes: string, createdAt: string, stripePaymentIntentId: string | null
   lines: { id: number, title: string, unitPriceCents: number, quantity: number, customization: string | null }[]
+  withdrawals: { id: number, name: string, details: string, createdAt: string }[]
   refunds: { id: number, amountCents: number, reason: string, createdAt: string }[]
   refundableCents: number
 }
@@ -162,6 +163,10 @@ const date = (iso: string) => new Date(iso).toLocaleString('es-ES')
 
           <section class="adm-card space-y-4">
             <h2 class="adm-h2">Devoluciones</h2>
+            <div v-for="w in order.withdrawals" :key="w.id" class="bg-brand-gold/25 px-4 py-3">
+              <p>{{ w.name }} desistió el {{ formatDateTime(w.createdAt) }}</p>
+              <p class="whitespace-pre-line">{{ w.details || 'Todo el pedido' }}</p>
+            </div>
             <ul v-if="order.refunds.length" class="space-y-1 text-base">
               <li v-for="r in order.refunds" :key="r.id"><span class="tabular-nums">{{ formatPrice(r.amountCents) }}</span> · {{ date(r.createdAt) }}<span v-if="r.reason"> · {{ r.reason }}</span></li>
             </ul>
