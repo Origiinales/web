@@ -10,8 +10,7 @@ const search = ref('')
 const message = ref('')
 
 const rows = computed(() => {
-  const q = search.value.trim().toLowerCase()
-  return (data.value ?? []).filter(r => r.title.toLowerCase().includes(q))
+  return (data.value ?? []).filter(r => matchesSearch(r.title, search.value))
 })
 
 async function toggle(row: Row, box: HTMLInputElement) {

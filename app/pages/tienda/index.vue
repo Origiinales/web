@@ -26,8 +26,7 @@ const filteredProducts = computed(() => {
   }
 
   if (searchQuery.value.trim()) {
-    const q = searchQuery.value.toLowerCase()
-    list = list.filter(p => p.title.toLowerCase().includes(q))
+    list = list.filter(p => matchesSearch(p.title, searchQuery.value))
   }
 
   return list
