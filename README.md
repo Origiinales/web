@@ -1,156 +1,85 @@
-# 🌸 Origiinales
+# Origiinales
 
-**Origiinales** es una tienda online de productos personalizados para eventos, construida con tecnologías modernas para ofrecer una experiencia de usuario premium y fluida.
+Tienda online de productos personalizados para eventos. Nuxt 4 + Tailwind 4 + TypeScript, desplegada en Netlify.
 
-## ✨ Características
+## Arquitectura
 
-- 🛍️ **Tienda de productos personalizados** - Catálogo de productos con opciones de personalización
-- 🎨 **Diseño elegante y moderno** - Interfaz premium con paleta de colores suaves (rosa, lila, menta) y detalles dorados
-- 🛒 **Integración con Snipcart** - Carrito de compras completo sin necesidad de backend propio
-- 📱 **Diseño responsive** - Optimizado para todos los dispositivos
-- 💬 **Contacto directo** - Formulario de contacto integrado con Netlify Forms y enlace directo a WhatsApp
-- ⚡ **Rendimiento optimizado** - Generación estática para tiempos de carga ultrarrápidos
+- **Catálogo y pedidos**: Netlify Database (Postgres) con Drizzle.
+- **Fotos**: Netlify Blobs, servidas con Netlify Image CDN.
+- **Pago**: Stripe Checkout; los pedidos se crean desde el webhook.
+- **Panel `/admin`**: login con Google (nuxt-auth-utils), productos, categorías, pedidos, devoluciones, descuentos y ajustes.
+- **Emails**: SMTP (Nodemailer) con la cuenta de Google de la tienda.
 
-## 🛠️ Stack Tecnológico
+## Arrancar en local
 
-- **Framework**: [Nuxt 4](https://nuxt.com/) - Framework Vue.js de última generación
-- **UI/Styling**: [Tailwind CSS v4](https://tailwindcss.com/) - Framework CSS utility-first
-- **E-commerce**: [Snipcart](https://snipcart.com/) - Plataforma de carrito de compras
-- **Lenguaje**: TypeScript
-- **Package Manager**: pnpm
-- **Deployment**: Netlify (recomendado)
-
-## 📁 Estructura del Proyecto
-
-```
-origiinales-web/
-├── app/
-│   ├── assets/
-│   │   └── css/
-│   │       └── main.css          # Estilos globales y tema personalizado
-│   ├── components/
-│   │   ├── ProductButton.vue     # Botón de compra con Snipcart
-│   │   └── ProductDetail.vue     # Componente de detalle de producto
-│   ├── layouts/
-│   │   └── default.vue           # Layout principal con Navbar y Footer
-│   ├── pages/
-│   │   ├── index.vue             # Página de inicio
-│   │   ├── contacto.vue          # Página de contacto
-│   │   └── tienda/
-│   │       ├── index.vue         # Catálogo de productos
-│   │       └── [slug].vue        # Página de detalle de producto
-│   └── app.vue                   # Componente raíz
-├── public/
-│   ├── logo_sin_fondo.png        # Logo de la marca
-│   └── robots.txt
-├── nuxt.config.ts                # Configuración de Nuxt
-├── package.json
-└── README.md
-```
-
-## 🚀 Instalación y Desarrollo
-
-### Requisitos Previos
-
-- Node.js 18+
-- pnpm (recomendado) o npm
-
-### Instalación
+Requiere Node 24 o superior (ver `.nvmrc`), pnpm y [Netlify CLI](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/) (`pnpm add -g netlify-cli`). No hace falta enlazar el sitio ni iniciar sesión en Netlify.
 
 ```bash
-# Clonar el repositorio
-git clone <tu-repositorio>
-cd origiinales-web
-
-# Instalar dependencias
 pnpm install
+cp .env.example .env                      # rellenar las variables
+netlify dev --offline                     # http://localhost:8888
+netlify database migrations apply         # en otra terminal, con netlify dev arrancado
 ```
 
-### Variables de Entorno
+Abre siempre `http://localhost:8888`, no el puerto 3000 de Nuxt. `pnpm dev` arranca solo Nuxt, sin la base de datos, las fotos ni el CDN de imágenes de Netlify.
 
-Crea un archivo `.env` en la raíz del proyecto:
+`netlify dev` levanta una base de datos Postgres local y un almacén de fotos local, separados de producción. La base de datos empieza vacía, solo con los ajustes por defecto. Para cargar el catálogo de Contentful, ver [Migración desde Contentful](#migración-desde-contentful). Cada vez que haya migraciones nuevas, vuelve a ejecutar `netlify database migrations apply`. Para borrar la base de datos local y empezar de cero, ejecuta `netlify database reset`.
 
-```env
-NUXT_PUBLIC_SNIPCART_KEY=tu_clave_publica_de_snipcart
-```
+Qué hace falta en `.env` para cada parte:
 
-> **Nota**: Obtén tu clave de Snipcart en [snipcart.com](https://snipcart.com/)
+- **Panel `/admin`**: `NUXT_ADMIN_EMAILS` y el cliente OAuth de Google, con `http://localhost:8888/auth/google` entre sus URI de redirección autorizadas. `NUXT_APP_SECRET` es opcional en local: si falta, Nuxt genera una clave y avisa. Para entrar sin Google, pon `NUXT_PUBLIC_DEV_LOGIN=true`: entras directamente con el primer email de `NUXT_ADMIN_EMAILS`. Solo funciona con `netlify dev` o `pnpm dev`, nunca en un build de producción.
+- **Pago**: `NUXT_STRIPE_SECRET_KEY` en modo test y, en otra terminal:
 
-### Comandos Disponibles
+  ```bash
+  stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to localhost:8888/api/stripe/webhook
+  ```
+
+  `stripe listen` imprime el `whsec_...` que va en `NUXT_STRIPE_WEBHOOK_SECRET`. Sin él no se crean los pedidos.
+- **Emails**: las variables `NUXT_SMTP_*`. Si faltan, falla el envío del formulario de contacto y de los emails de pedido.
+
+Todas las variables están documentadas en `.env.example`.
+
+## Comandos
 
 ```bash
-# Desarrollo local (http://localhost:3000)
-pnpm dev
-
-# Compilar para producción
+pnpm test
+pnpm typecheck
+pnpm lint
 pnpm build
-
-# Generar sitio estático
-pnpm generate
-
-# Previsualizar build de producción
-pnpm preview
 ```
 
-## 🎨 Paleta de Colores
+## Migraciones de base de datos
 
-El proyecto utiliza una paleta de colores personalizada definida en `app/assets/css/main.css`:
+Tras cambiar `server/db/schema.ts`, `pnpm db:generate`. Netlify aplica las migraciones al desplegar: no hacer push ni migrate a mano. El seed de `settings` está añadido a mano en la migración inicial; los seeds nuevos también van a mano.
 
-- **Gris Oscuro** (`--color-brand-dark`): `#3C3C3C` - Textos y logo
-- **Dorado** (`--color-brand-gold`): `#C4A661` - Detalles y acentos
-- **Rosa Suave** (`--color-brand-pink`): `#F9EAEA` - Fondos acuarela
-- **Lila Suave** (`--color-brand-lilac`): `#F0EEF8` - Fondos acuarela
-- **Menta Suave** (`--color-brand-mint`): `#F3F8F3` - Fondos acuarela
+## Migración desde Contentful
 
-### Tipografía
+Copia las categorías, los productos y sus fotos desde Contentful. Necesita las variables `NUXT_CONTENTFUL_*` en `.env` (solo las usa este script).
 
-- **Títulos**: Playfair Display (serif) - Elegante y sofisticado
-- **Cuerpo**: Inter (sans-serif) - Limpio y legible
+**En local**, con `netlify dev` arrancado y las migraciones aplicadas:
 
-## 🛒 Configuración de Snipcart
-
-El proyecto está configurado para usar Snipcart v3. Para añadir productos:
-
-1. Define los productos en tus páginas usando el componente `ProductButton`
-2. Asegúrate de incluir todos los atributos requeridos:
-   - `data-item-id`: ID único del producto
-   - `data-item-price`: Precio del producto
-   - `data-item-name`: Nombre del producto
-   - `data-item-url`: URL del producto
-
-Ejemplo:
-
-```vue
-<ProductButton
-  :id="producto.id"
-  :name="producto.name"
-  :price="producto.price"
-  :url="`/tienda/${producto.slug}`"
-/>
+```bash
+pnpm migrate:contentful --local
 ```
 
-## 📦 Deployment
+Escribe en la base de datos y el almacén de fotos locales de `netlify dev`.
 
-### Netlify (Recomendado)
+**En producción**, después del primer despliegue (que es el que crea las tablas):
 
-1. Conecta tu repositorio a Netlify
-2. Configura las variables de entorno:
-   - `NUXT_PUBLIC_SNIPCART_KEY`
-3. Build command: `pnpm generate`
-4. Publish directory: `.output/public`
+```bash
+pnpm migrate:contentful
+```
 
-### Otras Plataformas
+Necesita además `NETLIFY_DB_URL` (la de producción), `NETLIFY_SITE_ID` y `NETLIFY_AUTH_TOKEN`.
 
-El proyecto puede desplegarse en cualquier plataforma que soporte sitios estáticos (Vercel, Cloudflare Pages, etc.)
+Se puede volver a ejecutar: actualiza los textos, precios y categorías de los productos que ya existen, pero no vuelve a descargar las fotos de un producto que ya tiene fotos, ni borra lo que se haya borrado en Contentful. En producción también machaca lo que Laura haya cambiado desde el panel: ejecutarla solo antes del lanzamiento.
 
-## 📝 Licencia
+Las fotos de móvil que vienen tumbadas (con la orientación en los datos EXIF) se guardan ya giradas. Para enderezar las fotos de una migración anterior a ese cambio: `pnpm fix:image-orientation --local` (o sin `--local` en producción, con las mismas variables que la migración). Solo toca las fotos que lo necesitan, así que se puede repetir.
 
-Este proyecto es privado y propietario.
+## Dar acceso al panel a otra cuenta
 
-## 🤝 Contacto
+Añadir su email de Google a `NUXT_ADMIN_EMAILS` (separados por comas) en las variables de entorno de Netlify y volver a desplegar.
 
-Para consultas sobre productos personalizados, visita la [página de contacto](https://tudominio.com/contacto).
+## Apertura
 
----
-
-Hecho con 💛 por Origiinales
+Ver `docs/apertura.md`.

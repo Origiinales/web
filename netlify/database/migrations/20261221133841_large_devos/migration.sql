@@ -1,0 +1,1 @@
+ALTER TABLE "orders" ALTER COLUMN "stripe_payment_intent_id" DROP NOT NULL;

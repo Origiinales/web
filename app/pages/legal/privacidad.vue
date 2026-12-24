@@ -1,0 +1,58 @@
+<script setup lang="ts">
+useHead({ title: 'Política de privacidad | Origiinales' })
+</script>
+
+<template>
+  <div class="mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-14">
+    <div class="max-w-3xl">
+      <p class="mb-6 rounded-md bg-yellow-100 border border-yellow-300 px-4 py-3 text-sm text-yellow-900">
+        Plantilla pendiente de revisión. No es asesoramiento legal.
+      </p>
+      <h1 class="text-[clamp(2.5rem,1.6rem+3vw,4rem)] leading-[1.05] tracking-[-0.02em] mb-8">Política de privacidad</h1>
+      <div class="prose prose-lg max-w-none text-brand-dark font-serif">
+        <h2>Responsable del tratamiento</h2>
+        <ul>
+          <li>Nombre o razón social: <mark class="bg-yellow-200">[RELLENAR: nombre o razón social]</mark></li>
+          <li>NIF: <mark class="bg-yellow-200">[RELLENAR: NIF]</mark></li>
+          <li>Dirección: <mark class="bg-yellow-200">[RELLENAR: dirección postal]</mark></li>
+          <li>Email: <mark class="bg-yellow-200">[RELLENAR: email]</mark></li>
+        </ul>
+        <h2>Qué datos tratamos y para qué</h2>
+        <ul>
+          <li>
+            <strong>Pedidos:</strong> nombre, email, teléfono y dirección de envío. Los usamos para gestionar el pago,
+            preparar y enviar el pedido, informarte de su estado y cumplir las obligaciones legales y fiscales.
+            Base jurídica: ejecución del contrato y obligación legal.
+          </li>
+          <li>
+            <strong>Formulario de contacto:</strong> nombre, email, tipo de evento, fecha y mensaje. Los usamos para
+            responder a tu consulta. Base jurídica: tu consentimiento y la aplicación de medidas precontractuales.
+          </li>
+        </ul>
+        <p>No tomamos decisiones automatizadas ni elaboramos perfiles con tus datos.</p>
+        <h2>Encargados del tratamiento</h2>
+        <p>Para prestar el servicio compartimos los datos estrictamente necesarios con:</p>
+        <ul>
+          <li><strong>Stripe</strong>: procesa los pagos con tarjeta. Los datos de la tarjeta los recibe Stripe directamente y nunca pasan por esta web.</li>
+          <li><strong>Netlify</strong>: alojamiento de la web, base de datos y ficheros.</li>
+          <li><strong>Google</strong> (Gmail): envío de los emails de pedidos y de contacto, desde origiinalcreaciones@gmail.com.</li>
+        </ul>
+        <p>
+          Alguno de estos proveedores puede tratar datos fuera del Espacio Económico Europeo con las garantías
+          previstas en la normativa (por ejemplo, cláusulas contractuales tipo). <mark class="bg-yellow-200">[RELLENAR: revisar transferencias internacionales]</mark>
+        </p>
+        <h2>Conservación</h2>
+        <p>
+          Conservamos los datos de los pedidos durante el tiempo exigido por la normativa fiscal y mercantil
+          (<mark class="bg-yellow-200">[RELLENAR: plazo de conservación]</mark>). Los mensajes de contacto, mientras sean necesarios para atender tu consulta.
+        </p>
+        <h2>Tus derechos</h2>
+        <p>
+          Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad
+          escribiendo a <mark class="bg-yellow-200">[RELLENAR: email]</mark>. Si consideras que no hemos tratado tus datos correctamente, puedes reclamar
+          ante la Agencia Española de Protección de Datos (www.aepd.es).
+        </p>
+      </div>
+    </div>
+  </div>
+</template>

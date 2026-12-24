@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "customization_hint" text;
