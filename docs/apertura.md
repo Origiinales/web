@@ -17,7 +17,7 @@
 - [ ] Activar las formas de pago que quiera (tarjeta, y PayPal o Bizum si los quiere).
 - [ ] Desactivar los recibos automáticos de Stripe (los emails los envía la tienda).
 - [ ] Poner la URL de condiciones de venta en Stripe: `/legal/condiciones-de-venta`.
-- [ ] Crear el webhook con los eventos `checkout.session.completed` y `checkout.session.async_payment_succeeded`; en local, `stripe listen --forward-to localhost:8888/api/stripe/webhook`.
+- [ ] Crear el webhook con los eventos `checkout.session.completed` y `checkout.session.async_payment_succeeded`; en local, `stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to localhost:8888/api/stripe/webhook`.
 - [ ] Pago de prueba (4242 4242 4242 4242): pide dirección y teléfono, muestra la opción de envío y crea un único pedido con sus líneas.
 - [ ] Cancelar el pago vuelve a `/carrito?cancelado=1`.
 - [ ] Un precio manipulado en el localStorage se ignora.

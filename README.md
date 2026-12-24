@@ -31,7 +31,7 @@ Qué hace falta en `.env` para cada parte:
 - **Pago**: `NUXT_STRIPE_SECRET_KEY` en modo test y, en otra terminal:
 
   ```bash
-  stripe listen --forward-to localhost:8888/api/stripe/webhook
+  stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to localhost:8888/api/stripe/webhook
   ```
 
   `stripe listen` imprime el `whsec_...` que va en `NUXT_STRIPE_WEBHOOK_SECRET`. Sin él no se crean los pedidos.
