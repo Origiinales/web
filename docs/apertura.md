@@ -67,6 +67,8 @@ Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en loca
 ## 2. Apertura
 
 - [ ] Claves reales de Stripe y webhook de producción (`checkout.session.completed` y `checkout.session.async_payment_succeeded`) en las variables de Netlify.
+- [ ] Repetir en la cuenta real de Stripe lo configurado en la de pruebas: URL de condiciones de venta, formas de pago, recibos automáticos desactivados y códigos de descuento (se guardan en Stripe, así que los de prueba no pasan).
+- [ ] Vaciar los pedidos de prueba de la base de datos de producción, después de poner las claves reales y antes del primer pedido real: tablas `orders`, `order_lines`, `refunds` y `withdrawals`, reiniciando la numeración para que el primero sea ORI-00001. No tocar catálogo ni ajustes. Comprobar antes que no haya ningún pedido real, y volver a dar acceso de escritura en Netlify solo mientras se hace.
 - [ ] Textos legales revisados y completados con los datos de Laura (nombre o razón social, NIF, dirección).
 - [ ] Desistimiento: rellenar en Condiciones de venta la dirección de devolución y quién paga la devolución. Si no se informa de que la paga el cliente, la paga la tienda (art. 108.1 TRLGDCU). El resto del texto, el modelo de formulario y la página `/desistimiento` ya están; la función en línea es obligatoria desde el 25-01-2027 (art. 106 bis, Real Decreto-ley 44/2026).
 - [ ] Quitar de `nuxt.config.ts` la cabecera `X-Robots-Tag: noindex`, que oculta la web a los buscadores hasta la apertura.
