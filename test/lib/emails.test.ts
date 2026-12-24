@@ -80,6 +80,8 @@ describe('emails', () => {
     expect(contactEmail(contact).subject).toBe('Mensaje de Ana desde la web')
     expect(contactBodySchema.safeParse({ ...contact, email: 'nope' }).success).toBe(false)
     expect(contactBodySchema.safeParse({ ...contact, name: '' }).success).toBe(false)
+    expect(contactBodySchema.safeParse({ ...contact, email: `${'a'.repeat(60)}@${'b.'.repeat(94)}com` }).success).toBe(true)
+    expect(contactBodySchema.safeParse({ ...contact, email: `${'a'.repeat(60)}@${'b.'.repeat(100)}com` }).success).toBe(false)
     expect(contactBodySchema.safeParse({ ...contact, botField: 'x' }).success).toBe(true)
   })
 })

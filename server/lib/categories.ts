@@ -8,7 +8,7 @@ export const settingsInputSchema = z.object({
   shippingCents: z.number().int().min(0),
   freeShippingThresholdCents: z.number().int().min(0),
   whatsappNumber: z.string().regex(/^\d*$/),
-  notifyEmail: z.email(),
+  notifyEmail: z.email().max(254),
 })
 
 export class CategoryError extends Error {

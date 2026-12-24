@@ -9,7 +9,7 @@ type Email = { subject: string; html: string }
 
 export const contactBodySchema = z.object({
   name: z.string().trim().min(1).max(100),
-  email: z.string().trim().email(),
+  email: z.string().trim().email().max(254),
   eventType: z.string().max(50).default(''),
   date: z.string().max(20).default(''),
   message: z.string().max(5000).default(''),

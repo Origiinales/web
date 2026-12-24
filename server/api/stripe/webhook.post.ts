@@ -1,5 +1,6 @@
 import type Stripe from 'stripe'
 import { createOrder, orderFromSession } from '../../lib/orders'
+import { sendOrderEmail } from '../../lib/order-emails'
 import { newOrderAdminEmail, orderReceivedEmail } from '../../lib/emails'
 import { getSettings } from '../../lib/settings'
 
@@ -28,13 +29,14 @@ export default defineEventHandler(async (event) => {
   session.line_items = await stripe.checkout.sessions.listLineItems(id, { limit: 100, expand: ['data.price.product'] })
 
   const data = orderFromSession(session)
-  const order = data && await createOrder(useDb(), data)
+  const db = useDb()
+  const order = data && await createOrder(db, data)
   if (order) {
     const { siteUrl } = useRuntimeConfig()
     const adminUrl = `${siteUrl}/admin/pedidos/${order.id}`
     const sends = [
-      async () => sendMail({ to: order.customerEmail, ...orderReceivedEmail(order, siteUrl) }),
-      async () => sendMail({ to: (await getSettings(useDb())).notifyEmail, ...newOrderAdminEmail(order, adminUrl) }),
+      async () => sendOrderEmail(db, sendMail, order.id, { to: order.customerEmail, ...orderReceivedEmail(order, siteUrl) }),
+      async () => sendOrderEmail(db, sendMail, order.id, { to: (await getSettings(db)).notifyEmail, ...newOrderAdminEmail(order, adminUrl) }),
     ]
     const results = await Promise.allSettled(sends.map(send => send()))
     for (const r of results) {

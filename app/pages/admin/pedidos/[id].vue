@@ -9,6 +9,7 @@ type Order = {
   trackingNumber: string | null, internalNotes: string, createdAt: string, stripePaymentIntentId: string | null
   lines: { id: number, title: string, unitPriceCents: number, quantity: number, customization: string | null }[]
   withdrawals: { id: number, name: string, details: string, createdAt: string }[]
+  unsentEmails: { id: number, to: string, subject: string, createdAt: string }[]
   refunds: { id: number, amountCents: number, reason: string, createdAt: string }[]
   refundableCents: number
 }
@@ -43,11 +44,27 @@ async function save() {
       method: 'PATCH',
       body: { status: form.status, trackingNumber: form.trackingNumber, internalNotes: form.internalNotes },
     })
-    notice.value = r.emailError ? 'Guardado, pero no se ha podido enviar el email de envío al cliente.' : 'Guardado.'
+    notice.value = r.emailError ? 'Guardado, pero no se ha podido enviar el email de envío al cliente. Puedes reintentarlo aquí abajo.' : 'Guardado.'
     await refresh()
   } catch (e) {
     fail(e, 'No se ha podido guardar. Inténtalo de nuevo.')
   } finally {
+    busy.value = false
+  }
+}
+
+async function resolveEmail(id: number, method: 'POST' | 'DELETE') {
+  if (method === 'DELETE' && !confirm('Este email no se enviará. ¿Continuar?')) return
+  message.value = ''
+  notice.value = ''
+  busy.value = true
+  try {
+    await call(`/api/admin/orders/${route.params.id}/emails/${id}`, { method })
+    notice.value = method === 'POST' ? 'Email enviado.' : 'Email cancelado.'
+  } catch (e) {
+    fail(e, 'No se ha podido completar. Inténtalo de nuevo.')
+  } finally {
+    await refresh()
     busy.value = false
   }
 }
@@ -103,6 +120,15 @@ const date = (iso: string) => new Date(iso).toLocaleString('es-ES')
 
       <p v-if="message" role="alert" class="adm-error">{{ message }}</p>
       <p v-if="notice" role="status" class="adm-ok">{{ notice }}</p>
+
+      <section v-if="order.unsentEmails.length" class="adm-panel space-y-4">
+        <h2 class="adm-h2">Emails sin enviar</h2>
+        <div v-for="m in order.unsentEmails" :key="m.id" class="flex flex-wrap items-center gap-3">
+          <p class="grow basis-72">{{ m.subject }}<br><span class="break-all text-base text-brand-soft">Para {{ m.to }} · {{ date(m.createdAt) }}</span></p>
+          <button type="button" class="adm-btn" :disabled="busy" :aria-label="`Reintentar: ${m.subject}`" @click="resolveEmail(m.id, 'POST')">Reintentar</button>
+          <button type="button" class="adm-btn-quiet px-5" :disabled="busy" :aria-label="`Cancelar: ${m.subject}`" @click="resolveEmail(m.id, 'DELETE')">Cancelar</button>
+        </div>
+      </section>
 
       <div class="grid gap-8 lg:grid-cols-12 lg:gap-12 items-start">
         <div class="lg:col-span-7 space-y-8">

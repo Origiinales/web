@@ -1,5 +1,6 @@
 import { createWithdrawal, withdrawalBodySchema } from '../lib/withdrawals'
 import { withdrawalAdminEmail, withdrawalReceivedEmail } from '../lib/emails'
+import { sendOrderEmail } from '../lib/order-emails'
 import { getSettings } from '../lib/settings'
 
 export default defineEventHandler(async (event) => {
@@ -17,8 +18,8 @@ export default defineEventHandler(async (event) => {
   const { order, withdrawal } = result
   const adminUrl = `${useRuntimeConfig().siteUrl}/admin/pedidos/${order.id}`
   const [receipt, notice] = await Promise.allSettled([
-    sendMail({ to: order.customerEmail, ...withdrawalReceivedEmail(order, withdrawal) }),
-    getSettings(db).then(({ notifyEmail }) => sendMail({ to: notifyEmail, replyTo: order.customerEmail, ...withdrawalAdminEmail(order, withdrawal, adminUrl) })),
+    sendOrderEmail(db, sendMail, order.id, { to: order.customerEmail, ...withdrawalReceivedEmail(order, withdrawal) }),
+    getSettings(db).then(({ notifyEmail }) => sendOrderEmail(db, sendMail, order.id, { to: notifyEmail, replyTo: order.customerEmail, ...withdrawalAdminEmail(order, withdrawal, adminUrl) })),
   ])
   for (const r of [receipt, notice]) {
     if (r.status === 'rejected') console.error('Withdrawal email failed', r.reason)

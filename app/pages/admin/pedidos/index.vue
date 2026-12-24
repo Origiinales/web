@@ -2,7 +2,7 @@
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 
-type Row = { id: number, createdAt: string, customerName: string, totalCents: number, status: OrderStatus, postalCode: string }
+type Row = { id: number, createdAt: string, customerName: string, totalCents: number, status: OrderStatus, postalCode: string, hasUnsentEmails: boolean }
 
 const status = ref<OrderStatus | ''>('')
 const { data, error: loadError } = await useFetch<Row[]>('/api/admin/orders', { query: computed(() => (status.value ? { status: status.value } : {})) })
@@ -31,6 +31,7 @@ const date = (iso: string) => new Date(iso).toLocaleDateString('es-ES')
           <span class="block text-brand-soft">{{ o.customerName }} · {{ date(o.createdAt) }}</span>
           <span class="mt-2 flex flex-wrap gap-2">
             <span class="adm-flag bg-brand-dark/5">{{ ORDER_STATUS_LABELS[o.status] }}</span>
+            <span v-if="o.hasUnsentEmails" class="adm-flag">Email sin enviar</span>
             <span v-if="isRemoteZone(o.postalCode)" class="adm-flag">Revisar envío (Canarias/Ceuta/Melilla)</span>
           </span>
         </NuxtLink>
@@ -49,6 +50,7 @@ const date = (iso: string) => new Date(iso).toLocaleDateString('es-ES')
           <td class="p-4 text-right tabular-nums">{{ formatPrice(o.totalCents) }}</td>
           <td class="p-4">
             {{ ORDER_STATUS_LABELS[o.status] }}
+            <span v-if="o.hasUnsentEmails" class="adm-flag ml-2">Email sin enviar</span>
             <span v-if="isRemoteZone(o.postalCode)" class="adm-flag ml-2">Revisar envío (Canarias/Ceuta/Melilla)</span>
           </td>
         </tr>

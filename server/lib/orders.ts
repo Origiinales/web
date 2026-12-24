@@ -1,7 +1,7 @@
 import { desc, eq, inArray, sql } from 'drizzle-orm'
 import type Stripe from 'stripe'
 import type { Db } from '../db/client'
-import { orderLines, orders, products } from '../db/schema'
+import { orderLines, orders, products, unsentEmails } from '../db/schema'
 import type { OrderStatus } from '../../shared/utils/orders'
 
 export type NewOrderWithLines = {
@@ -105,6 +105,7 @@ export async function listOrders(db: Db, status?: OrderStatus) {
     totalCents: orders.totalCents,
     status: orders.status,
     postalCode: sql<string>`${orders.shippingAddress}->>'postalCode'`,
+    hasUnsentEmails: sql<boolean>`${orders.id} in (select ${unsentEmails.orderId} from ${unsentEmails})`,
   }).from(orders).where(status ? eq(orders.status, status) : undefined).orderBy(desc(orders.createdAt), desc(orders.id))
 }
 

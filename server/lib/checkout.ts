@@ -59,6 +59,8 @@ export async function priceCart(db: Db, lines: CartLineInput[]): Promise<
 export function buildSessionParams(cart: PricedCart, siteUrl: string): Stripe.Checkout.SessionCreateParams {
   return {
     mode: 'payment',
+    // Otherwise prices stay payable for 24 hours after a change; Stripe's minimum is 30 minutes
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
     line_items: cart.items.map(i => ({
       quantity: i.quantity,
       price_data: {
