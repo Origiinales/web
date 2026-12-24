@@ -10,9 +10,7 @@
     "test": "vitest run",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
-    "db:generate": "drizzle-kit generate",
-    "migrate:contentful": "tsx scripts/migrate-contentful.ts",
-    "fix:image-orientation": "tsx scripts/fix-image-orientation.ts"
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.15",
@@ -37,15 +35,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@contentful/rich-text-html-renderer": "^17.3.0",
     "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/sanitize-html": "^2.16.2",
-    "contentful": "^11.12.11",
     "drizzle-kit": "1.0.0-beta.22",
-    "sharp": "^0.35.6",
-    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.4.4"
