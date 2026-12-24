@@ -23,7 +23,7 @@ netlify database migrations apply         # en otra terminal, con netlify dev ar
 
 Abre siempre `http://localhost:8888`, no el puerto 3000 de Nuxt. `pnpm dev` arranca solo Nuxt, sin la base de datos, las fotos ni el CDN de imágenes de Netlify.
 
-`netlify dev` levanta una base de datos Postgres local y un almacén de fotos local, separados de producción. La base de datos empieza vacía, solo con los ajustes por defecto. Para cargar el catálogo de Contentful, ver [Migración desde Contentful](#migración-desde-contentful). Cada vez que haya migraciones nuevas, vuelve a ejecutar `netlify database migrations apply`. Para borrar la base de datos local y empezar de cero, ejecuta `netlify database reset`.
+`netlify dev` levanta una base de datos Postgres local y un almacén de fotos local, separados de producción. La base de datos empieza vacía, solo con los ajustes por defecto. Cada vez que haya migraciones nuevas, vuelve a ejecutar `netlify database migrations apply`. Para borrar la base de datos local y empezar de cero, ejecuta `netlify database reset`.
 
 Qué hace falta en `.env` para cada parte:
 
@@ -51,30 +51,6 @@ pnpm build
 ## Migraciones de base de datos
 
 Tras cambiar `server/db/schema.ts`, `pnpm db:generate`. Netlify aplica las migraciones al desplegar: no hacer push ni migrate a mano. El seed de `settings` está añadido a mano en la migración inicial; los seeds nuevos también van a mano.
-
-## Migración desde Contentful
-
-Copia las categorías, los productos y sus fotos desde Contentful. Necesita las variables `NUXT_CONTENTFUL_*` en `.env` (solo las usa este script).
-
-**En local**, con `netlify dev` arrancado y las migraciones aplicadas:
-
-```bash
-pnpm migrate:contentful --local
-```
-
-Escribe en la base de datos y el almacén de fotos locales de `netlify dev`.
-
-**En producción**, después del primer despliegue (que es el que crea las tablas):
-
-```bash
-pnpm migrate:contentful
-```
-
-Necesita además `NETLIFY_DB_URL` (la de producción), `NETLIFY_SITE_ID` y `NETLIFY_AUTH_TOKEN`.
-
-Se puede volver a ejecutar: actualiza los textos, precios y categorías de los productos que ya existen, pero no vuelve a descargar las fotos de un producto que ya tiene fotos, ni borra lo que se haya borrado en Contentful. En producción también machaca lo que Laura haya cambiado desde el panel: ejecutarla solo antes del lanzamiento.
-
-Las fotos de móvil que vienen tumbadas (con la orientación en los datos EXIF) se guardan ya giradas. Para enderezar las fotos de una migración anterior a ese cambio: `pnpm fix:image-orientation --local` (o sin `--local` en producción, con las mismas variables que la migración). Solo toca las fotos que lo necesitan, así que se puede repetir.
 
 ## Dar acceso al panel a otra cuenta
 
