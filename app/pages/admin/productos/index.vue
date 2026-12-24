@@ -14,12 +14,13 @@ const rows = computed(() => {
   return (data.value ?? []).filter(r => r.title.toLowerCase().includes(q))
 })
 
-async function toggle(row: Row) {
+async function toggle(row: Row, box: HTMLInputElement) {
   message.value = ''
   try {
     const product = await $fetch<Record<string, unknown>>(`/api/admin/products/${row.id}`)
     await call(`/api/admin/products/${row.id}`, { method: 'PATCH', body: { ...product, visible: !row.visible } })
   } catch (e) {
+    box.checked = row.visible
     message.value = (e as { statusCode?: number }).statusCode === 403 ? 'Tu cuenta ya no tiene acceso al panel.' : 'No se ha podido guardar. Inténtalo de nuevo.'
   }
   await refresh()
@@ -49,7 +50,7 @@ async function toggle(row: Row) {
           <p class="text-brand-soft"><span class="tabular-nums">{{ formatPrice(r.priceCents) }}</span> · {{ r.categories.join(', ') || 'Sin categoría' }}</p>
         </div>
         <label class="flex items-center gap-2 text-base">
-          <input type="checkbox" class="size-5" :checked="r.visible" @change="toggle(r)"> Visible
+          <input type="checkbox" class="size-5" :checked="r.visible" @change="toggle(r, $event.target as HTMLInputElement)"> Visible
         </label>
       </li>
     </ul>
@@ -74,7 +75,7 @@ async function toggle(row: Row) {
           <td class="p-4"><NuxtLink :to="`/admin/productos/${r.id}`" class="underline-offset-4 decoration-brand-gold hover:underline">{{ r.title }}</NuxtLink></td>
           <td class="p-4 text-right tabular-nums">{{ formatPrice(r.priceCents) }}</td>
           <td class="p-4 text-brand-soft">{{ r.categories.join(', ') }}</td>
-          <td class="p-4"><input type="checkbox" class="size-5 cursor-pointer" :checked="r.visible" :aria-label="`Visible: ${r.title}`" @change="toggle(r)"></td>
+          <td class="p-4"><input type="checkbox" class="size-5 cursor-pointer" :checked="r.visible" :aria-label="`Visible: ${r.title}`" @change="toggle(r, $event.target as HTMLInputElement)"></td>
         </tr>
       </tbody>
     </table>

@@ -29,7 +29,7 @@ export const productInputSchema = z.object({
   priceCents: z.number().int().min(1),
   descriptionHtml: z.string(),
   isCustomizable: z.boolean(),
-  customizationHint: z.string().trim().max(300).optional(),
+  customizationHint: z.string().trim().max(300).nullish(),
   minQuantity: z.number().int().min(1),
   maxQuantity: z.number().int().nullable(),
   visible: z.boolean(),

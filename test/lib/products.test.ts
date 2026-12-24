@@ -33,6 +33,12 @@ describe('productInputSchema', () => {
 })
 
 describe('products', () => {
+  it('accepts a product as the admin API returns it, so the list can hide it', async () => {
+    const { id } = await createProduct(db, input())
+    const product = (await getProductForAdmin(db, id))!
+    await updateProduct(db, id, productInputSchema.parse({ ...product, visible: false }))
+    expect((await getProductForAdmin(db, id))!.visible).toBe(false)
+  })
   it('saves the product with its categories and replaces them on update', async () => {
     const a = await createCategory(db, 'A')
     const b = await createCategory(db, 'B')

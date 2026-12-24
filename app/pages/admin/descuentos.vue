@@ -43,11 +43,12 @@ async function create() {
   }
 }
 
-async function toggle(d: Discount) {
+async function toggle(d: Discount, box: HTMLInputElement) {
   message.value = ''
   try {
     await call(`/api/admin/discounts/${d.id}`, { method: 'PATCH', body: { active: !d.active } })
   } catch (e) {
+    box.checked = d.active
     fail(e)
   }
   await refresh()
@@ -111,7 +112,7 @@ async function toggle(d: Discount) {
             </p>
           </div>
           <label class="flex items-center gap-2 text-base cursor-pointer">
-            <input type="checkbox" role="switch" class="size-5 cursor-pointer" :checked="d.active" @change="toggle(d)">
+            <input type="checkbox" role="switch" class="size-5 cursor-pointer" :checked="d.active" @change="toggle(d, $event.target as HTMLInputElement)">
             {{ d.active ? 'Activo' : 'Inactivo' }}
           </label>
         </li>
