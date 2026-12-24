@@ -27,9 +27,12 @@ describe('orderFromSession', () => {
   it('returns null while the payment is not confirmed', () => {
     expect(orderFromSession(paidSession({ payment_status: 'unpaid' }))).toBeNull()
   })
-  it('creates an order for a zero-total checkout without payment intent', () => {
-    const r = orderFromSession(paidSession({ payment_status: 'no_payment_required', payment_intent: null, amount_total: 0 }))!
+  it.each(['paid', 'no_payment_required'] as const)('creates an order for a zero-total checkout without payment intent (%s)', (payment_status) => {
+    const r = orderFromSession(paidSession({ payment_status, payment_intent: null, amount_total: 0 }))!
     expect(r.order).toMatchObject({ stripePaymentIntentId: null, totalCents: 0 })
+  })
+  it('rejects a paid checkout with an amount but no payment intent', () => {
+    expect(() => orderFromSession(paidSession({ payment_intent: null }))).toThrow('missing order data')
   })
   it('accepts an unexpanded payment intent and no discount', () => {
     const r = orderFromSession(paidSession({ payment_intent: 'pi_2', discounts: [], total_details: { amount_discount: 0, amount_shipping: 0, amount_tax: 0 } }))!
