@@ -48,6 +48,10 @@ pnpm lint
 pnpm build
 ```
 
+## Despliegues
+
+Cada publicación en producción cuesta 15 créditos de Netlify; las vistas previas de las PR, ninguno. Conviene juntar cambios en una PR y probarlos en su vista previa. Si solo cambian `docs`, `test`, `.github` o ficheros `.md`, Netlify no despliega (`ignore` en `netlify.toml`).
+
 ## Migraciones de base de datos
 
 Tras cambiar `server/db/schema.ts`, `pnpm db:generate`. El build de Netlify las aplica con `pnpm db:migrate`, en `origiinales` al publicar y en `origiinales-dev` en las vistas previas: no hacer push ni migrate a mano en producción. El seed de `settings` está añadido a mano en la migración inicial; los seeds nuevos también van a mano.
