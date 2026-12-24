@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   const db = useDb()
   const result = await createWithdrawal(db, input)
   if (!result) {
-    throw createError({ statusCode: 422, statusMessage: 'No encontramos ningún pedido con ese número y ese email. Los tienes en el email de confirmación del pedido.' })
+    throw createError({ statusCode: 422, statusMessage: 'No encontramos ningún pedido con ese número y ese email. Copia el número completo del email de confirmación, incluidos los 8 caracteres del final.' })
   }
   if (result === 'limited') {
     throw createError({ statusCode: 429, statusMessage: 'Hoy ya hemos registrado varios desistimientos de este pedido. Si necesitas cambiar algo, escríbenos por email.' })

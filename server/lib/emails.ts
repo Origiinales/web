@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { OrderWithLines } from './orders'
+import { orderReference, type OrderWithLines } from './orders'
 import type { Withdrawal } from './withdrawals'
 import { formatDateTime, formatOrderNumber } from '../../shared/utils/orders'
 import { formatPrice } from '../../shared/utils/money'
@@ -48,14 +48,15 @@ function addressBlock(order: OrderWithLines): string {
 
 export function orderReceivedEmail(order: OrderWithLines, siteUrl: string): Email {
   const num = formatOrderNumber(order.id)
+  const reference = orderReference(order)
   return {
     subject: `Hemos recibido tu pedido ${num}`,
-    html: layout(`Gracias por tu pedido, ${order.customerName}`, `<p>Hemos recibido tu pedido <strong>${num}</strong> y ya estamos con él.</p>
+    html: layout(`Gracias por tu pedido, ${order.customerName}`, `<p>Hemos recibido tu pedido <strong>${reference}</strong> y ya estamos con él.</p>
 ${linesTable(order)}
 <h2 style="font-size:16px;margin:20px 0 8px">Dirección de envío</h2>
 <p style="margin:0">${addressBlock(order)}</p>
 <p style="margin-top:20px">Te avisaremos cuando salga hacia ti.</p>
-<p style="margin-top:20px;font-size:13px;color:#777">Tienes 14 días naturales desde que lo recibas para devolver los productos no personalizados: <a href="${escapeHtml(`${siteUrl}/desistimiento?pedido=${num}`)}">desistir del contrato aquí</a>. Los personalizados no admiten desistimiento. Más información y modelo de formulario en las <a href="${escapeHtml(`${siteUrl}/legal/condiciones-de-venta`)}">condiciones de venta</a>.</p>`),
+<p style="margin-top:20px;font-size:13px;color:#777">Tienes 14 días naturales desde que lo recibas para devolver los productos no personalizados: <a href="${escapeHtml(`${siteUrl}/desistimiento?pedido=${reference}`)}">desistir del contrato aquí</a>. Los personalizados no admiten desistimiento. Más información y modelo de formulario en las <a href="${escapeHtml(`${siteUrl}/legal/condiciones-de-venta`)}">condiciones de venta</a>.</p>`),
   }
 }
 

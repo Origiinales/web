@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto'
 import { desc, eq, inArray, sql } from 'drizzle-orm'
 import type Stripe from 'stripe'
 import type { Db } from '../db/client'
 import { orderLines, orders, products, unsentEmails } from '../db/schema'
-import type { OrderStatus } from '../../shared/utils/orders'
+import { formatOrderNumber, type OrderStatus } from '../../shared/utils/orders'
 
 export type NewOrderWithLines = {
   order: typeof orders.$inferInsert
@@ -10,6 +11,12 @@ export type NewOrderWithLines = {
 }
 
 export type OrderWithLines = typeof orders.$inferSelect & { lines: (typeof orderLines.$inferSelect)[] }
+
+// Order numbers are sequential; the code proves that the sender has read the confirmation email
+export function orderReference(order: Pick<OrderWithLines, 'id' | 'stripeSessionId'>): string {
+  const code = createHash('sha256').update(order.stripeSessionId).digest('hex').slice(0, 8).toUpperCase()
+  return `${formatOrderNumber(order.id)}-${code}`
+}
 
 function productMetadata(item: Stripe.LineItem): Stripe.Metadata {
   const product = item.price?.product

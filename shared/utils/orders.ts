@@ -18,9 +18,10 @@ export function formatDateTime(date: Date | string): string {
   return new Date(date).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' })
 }
 
-export function parseOrderNumber(text: string): number | null {
-  const digits = /^(?:ORI)?[\s-]*(\d{1,9})$/i.exec(text.trim())?.[1]
-  return Number(digits) || null
+export function parseOrderReference(text: string): { id: number, code: string } | null {
+  const [, digits, code] = /^(?:ORI)?[\s-]*(\d{1,9})[\s-]+([0-9a-f]{8})$/i.exec(text.trim()) ?? []
+  const id = Number(digits)
+  return id && code ? { id, code: code.toUpperCase() } : null
 }
 
 export function isRemoteZone(postalCode: string | null | undefined): boolean {

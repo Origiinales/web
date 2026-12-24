@@ -6,7 +6,7 @@ const route = useRoute()
 <template>
   <div class="min-h-svh bg-brand-paper font-serif text-brand-dark text-lg grid place-items-center px-5 py-12">
     <div class="w-full max-w-md text-center">
-      <img src="/logo_sin_fondo.png" alt="" class="mx-auto w-40 sm:w-48">
+      <img :src="'/.netlify/images?url=/logo_sin_fondo.png&w=400'" alt="" class="mx-auto w-40 sm:w-48">
       <h1 class="mt-6 text-[clamp(2.5rem,1.8rem+2.6vw,3.75rem)] leading-none tracking-[-0.02em]">Panel de la tienda</h1>
       <p class="mt-4 text-brand-soft">Pedidos, productos y ajustes de Origiinales.</p>
       <p v-if="route.query.error" role="alert" class="mt-8 bg-brand-pink px-5 py-4">

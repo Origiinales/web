@@ -9,5 +9,5 @@ export default defineEventHandler(async (event) => {
   const session = await useStripe().checkout.sessions.create(
     buildSessionParams(cart, useRuntimeConfig().siteUrl),
   )
-  return { url: session.url! }
+  return { url: session.url!, sessionId: session.id }
 })

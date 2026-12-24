@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contactBodySchema, contactEmail, newOrderAdminEmail, orderReceivedEmail, orderShippedEmail, withdrawalAdminEmail, withdrawalReceivedEmail } from '../../server/lib/emails'
-import type { OrderWithLines } from '../../server/lib/orders'
+import { orderReference, type OrderWithLines } from '../../server/lib/orders'
 
 type Line = OrderWithLines['lines'][number]
 
@@ -64,8 +64,12 @@ describe('emails', () => {
     expect(html).toContain('https://x.test/admin/pedidos/42')
     expect(subject).toMatch(/^Pedido nuevo ORI-00042 \(28,95/)
   })
-  it('links to the withdrawal page in the receipt', () => {
-    expect(orderReceivedEmail(order(), 'https://x.test').html).toContain('https://x.test/desistimiento?pedido=ORI-00042')
+  it('gives the customer the full order reference that the withdrawal page asks for', () => {
+    const reference = orderReference(order())
+    const { html } = orderReceivedEmail(order(), 'https://x.test')
+    expect(reference).toMatch(/^ORI-00042-[0-9A-F]{8}$/)
+    expect(html).toContain(`<strong>${reference}</strong>`)
+    expect(html).toContain(`https://x.test/desistimiento?pedido=${reference}"`)
   })
   it('acknowledges a withdrawal with its content and the time in Spain, escaping customer text', () => {
     const w = { id: 1, orderId: 42, name: '<b>Ana</b>', details: '', createdAt: new Date('2027-02-01T23:30:00Z') }

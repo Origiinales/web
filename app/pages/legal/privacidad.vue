@@ -43,7 +43,7 @@ useHead({ title: 'Política de privacidad | Origiinales' })
         <p>Para prestar el servicio compartimos los datos estrictamente necesarios con:</p>
         <ul>
           <li><strong>Stripe</strong>: procesa los pagos con tarjeta. Los datos de la tarjeta los recibe Stripe directamente y nunca pasan por esta web.</li>
-          <li><strong>Netlify</strong>: alojamiento de la web y ficheros.</li>
+          <li><strong>Netlify</strong>: alojamiento de la web, ficheros y copias de seguridad.</li>
           <li><strong>Neon</strong>: base de datos de la tienda, incluidos los pedidos, alojada en Estados Unidos.</li>
           <li><strong>Google</strong> (Gmail): envío de los emails de pedidos y de contacto, desde origiinalcreaciones@gmail.com.</li>
         </ul>
@@ -54,8 +54,8 @@ useHead({ title: 'Política de privacidad | Origiinales' })
         <h2>Conservación</h2>
         <p>
           Conservamos los datos de los pedidos durante el tiempo exigido por la normativa fiscal y mercantil
-          (<mark class="bg-yellow-200">[RELLENAR: plazo de conservación]</mark>). Los mensajes de contacto, mientras sean necesarios para atender tu consulta.
-          La dirección IP deja de usarse al cabo de una hora y se borra con el siguiente envío o pago que se inicie en la web.
+          (<mark class="bg-yellow-200">[RELLENAR: plazo de conservación]</mark>). Las copias de seguridad se borran a los 30 días. Los mensajes de contacto, mientras sean necesarios para atender tu consulta.
+          La dirección IP deja de usarse al cabo de una hora (un día si es del formulario de contacto) y se borra con el siguiente envío o pago que se inicie en la web.
         </p>
         <h2>Tus derechos</h2>
         <p>

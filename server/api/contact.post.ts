@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
   const { botField, ...msg } = await readValidatedBody(event, contactBodySchema.parse)
   if (botField) return { ok: true }
 
-  await limitByIp(event, 'contact', 5)
+  await limitByIp(event, 'contact', 5, 86400)
   const db = useDb()
   // Gmail sends about 500 emails a day, shared with the order emails
   if (!await withinRateLimit(db, 'contact', 100, 86400)) {

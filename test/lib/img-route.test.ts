@@ -14,7 +14,7 @@ beforeEach(() => {
 })
 
 it('returns binary bytes, not a bare ArrayBuffer', async () => {
-  const { default: handler } = await import('../../server/routes/img/[...key].get')
+  const { default: handler } = await import('../../server/routes/img/[...key]')
   const result = await (handler as (e: unknown) => Promise<unknown>)({})
   expect(result).toBeInstanceOf(Uint8Array)
   expect(Array.from(result as Uint8Array)).toEqual([1, 2, 3])
@@ -22,6 +22,6 @@ it('returns binary bytes, not a bare ArrayBuffer', async () => {
 
 it.each(['..\\site:product-images', '../site:product-images', '3/..', '#', '3/abc?x', '3', ''])('answers 404 to the key %j without reading the store', async (key) => {
   vi.stubGlobal('getRouterParam', () => key)
-  const { default: handler } = await import('../../server/routes/img/[...key].get')
+  const { default: handler } = await import('../../server/routes/img/[...key]')
   await expect((handler as (e: unknown) => Promise<unknown>)({})).rejects.toMatchObject({ statusCode: 404 })
 })

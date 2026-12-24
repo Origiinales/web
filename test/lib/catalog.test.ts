@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createTestDb } from '../helpers/db'
 import type { Db } from '../../server/db/client'
 import { categories, productCategories, productImages, products } from '../../server/db/schema'
-import { getVisibleProduct, listVisibleProducts } from '../../server/lib/catalog'
+import { listVisibleProducts } from '../../server/lib/catalog'
 import { getSettings, updateSettings } from '../../server/lib/settings'
 
 let db: Db
@@ -17,12 +17,10 @@ async function addProduct(slug: string, visible = true) {
 }
 
 describe('catalog', () => {
-  it('hides invisible products from the list and the detail', async () => {
+  it('hides invisible products', async () => {
     await addProduct('shown')
     await addProduct('hidden', false)
     expect((await listVisibleProducts(db)).map(p => p.slug)).toEqual(['shown'])
-    expect(await getVisibleProduct(db, 'hidden')).toBeNull()
-    expect((await getVisibleProduct(db, 'shown'))?.slug).toBe('shown')
   })
 
   it('returns every category of a product and images in position order', async () => {
@@ -36,14 +34,14 @@ describe('catalog', () => {
       { productId: p.id, blobKey: 'k1', position: 1 },
       { productId: p.id, blobKey: 'k0', position: 0 },
     ])
-    const result = await getVisibleProduct(db, 'a')
+    const [result] = await listVisibleProducts(db)
     expect(result?.categories.map(c => c.slug)).toEqual(['bodas', 'bautizos'])
     expect(result?.images).toEqual(['k0', 'k1'])
   })
 
   it('returns an empty category list for a product without categories', async () => {
     await addProduct('plain')
-    const result = await getVisibleProduct(db, 'plain')
+    const [result] = await listVisibleProducts(db)
     expect(result?.categories).toEqual([])
     expect(result?.images).toEqual([])
   })

@@ -78,7 +78,8 @@ async function confirmWithdrawal() {
         <p v-if="errorMessage" class="bg-brand-pink p-4" role="alert">{{ errorMessage }}</p>
         <div class="space-y-2">
           <label for="order-number" class="block text-lg">Número de pedido</label>
-          <input id="order-number" v-model.trim="form.orderNumber" required maxlength="30" autocomplete="off" class="field" placeholder="ORI-00000">
+          <input id="order-number" v-model.trim="form.orderNumber" required maxlength="30" autocomplete="off" class="field" placeholder="ORI-00000-XXXXXXXX" aria-describedby="order-number-help">
+          <p id="order-number-help" class="text-brand-soft">Cópialo entero del email de confirmación. Si no lo encuentras, escríbenos por email.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-2">

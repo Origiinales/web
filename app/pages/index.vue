@@ -142,7 +142,7 @@ const showcase = computed(() => rest.value.slice(0, 9))
 
     <section class="mx-auto max-w-7xl px-5 sm:px-8 mt-28 sm:mt-40 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-center">
       <img
-        src="/logo_sin_fondo.png"
+        :src="'/.netlify/images?url=/logo_sin_fondo.png&w=754'"
         alt="Logotipo de Origiinales"
         width="754"
         height="754"

@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import type { PublicProduct } from '#shared/types/store'
 
 const STORAGE_KEY = 'origiinales-cart'
+const PAYMENT_KEY = 'origiinales-payment'
 
 export function useCart() {
   const lines = useState<CartLine[]>('cart', () => [])
@@ -59,5 +60,16 @@ export function useCart() {
     save()
   }
 
-  return { lines, count, subtotalCents, load, quantityOf, add, setQuantity, remove, clear }
+  function startPayment(sessionId: string) {
+    localStorage.setItem(PAYMENT_KEY, sessionId)
+  }
+
+  // Any link can open the order received page; only the payment started here empties the cart
+  function finishPayment(sessionId: unknown) {
+    if (!sessionId || sessionId !== localStorage.getItem(PAYMENT_KEY)) return
+    localStorage.removeItem(PAYMENT_KEY)
+    clear()
+  }
+
+  return { lines, count, subtotalCents, load, quantityOf, add, setQuantity, remove, startPayment, finishPayment }
 }

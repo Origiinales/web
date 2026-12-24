@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from 'drizzle-orm'
+import { asc, eq, inArray } from 'drizzle-orm'
 import type { Db } from '../db/client'
 import { categories, productCategories, productImages, products } from '../db/schema'
 import type { PublicCategory, PublicProduct } from '../../shared/types/store'
@@ -41,9 +41,4 @@ async function hydrate(db: Db, rows: (typeof products.$inferSelect)[]): Promise<
 export async function listVisibleProducts(db: Db): Promise<PublicProduct[]> {
   const rows = await db.select().from(products).where(eq(products.visible, true)).orderBy(asc(products.id))
   return hydrate(db, rows)
-}
-
-export async function getVisibleProduct(db: Db, slug: string): Promise<PublicProduct | null> {
-  const rows = await db.select().from(products).where(and(eq(products.slug, slug), eq(products.visible, true)))
-  return (await hydrate(db, rows))[0] ?? null
 }

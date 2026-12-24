@@ -22,7 +22,7 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' }
       ],
       link: [
-        { rel: 'icon', type: 'image/png', href: '/logo_sin_fondo.png' }
+        { rel: 'icon', type: 'image/png', href: '/.netlify/images?url=/logo_sin_fondo.png&w=96&fm=png' }
       ]
     }
   },
