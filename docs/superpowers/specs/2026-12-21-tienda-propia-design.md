@@ -1,6 +1,8 @@
 # Tienda propia: catálogo, carrito, pedidos y panel de gestión
 
-Fecha: 2026-12-21 · Estado: borrador para revisar
+Fecha: 2026-12-21 · Estado: implementada y desplegada con Stripe en modo de pruebas; pendiente de apertura (actualizado el 24-12-2026)
+
+> La web está en https://web-origiinales.netlify.app, todavía sin clientes. Contentful y Snipcart ya no se usan. "Intención" y "Enfoques considerados" describen la situación de partida. Lo que falta está en "Qué está hecho y qué falta" y, en detalle, en `docs/apertura.md`.
 
 ## Intención
 
@@ -17,14 +19,14 @@ La tienda todavía no ha vendido nada por la web: no hay pedidos que conservar. 
 - Cobro con Stripe Checkout, con los precios calculados en el servidor.
 - Emails de la tienda enviados desde `origiinalcreaciones@gmail.com`.
 - Migración única del catálogo de Contentful, sin que Laura tenga que volver a meter nada.
-- Se mantienen la estética, los menús, las páginas y la navegación actuales.
+- Se mantienen los menús, las páginas y la navegación. La estética se rediseñó después.
 
 ## No objetivos (por ahora)
 
 - Cuentas de cliente, historial de compras o lista de deseos.
 - Gestión de stock, variantes y facturas: dependen de las respuestas de Laura (ver "Pendiente de Laura").
 - Códigos de descuento que hagan gratis el envío: solo códigos normales (porcentaje o importe fijo).
-- Rediseño visual.
+- Rediseño visual. Al final sí se hizo, en la tienda y en el panel (22-12-2026).
 - Multi-idioma o multi-moneda.
 
 ## Antiobjetivos (sería un fracaso aunque funcione)
@@ -61,8 +63,8 @@ Se deja de generar la web estática (`nuxt generate`) y se pasa a renderizado en
 Modelo mínimo, que el constructor ajusta:
 
 - **Categorías:** nombre, slug y orden.
-- **Productos:** título, slug, precio (céntimos), descripción (HTML), categorías (ninguna, una o varias), personalizable (sí/no), cantidad mínima, cantidad máxima (opcional), visible (sí/no), fotos ordenadas (la primera es la principal).
-- **Pedidos:** número legible, fecha, estado, datos del cliente (nombre, email, teléfono), dirección de envío, líneas (producto, título y precio en el momento de la compra, cantidad, texto de personalización), gastos de envío, descuento aplicado (código e importe), total, id de la sesión de Stripe (único, para no crear pedidos duplicados), id del pago en Stripe, notas internas de Laura.
+- **Productos:** título, slug, precio (céntimos), descripción (HTML), categorías (ninguna, una o varias), personalizable (sí/no), explicación de qué escribir en la personalización (opcional), cantidad mínima, cantidad máxima (opcional), visible (sí/no), fotos ordenadas (la primera es la principal).
+- **Pedidos:** número legible, fecha, estado, datos del cliente (nombre, email, teléfono), dirección de envío, líneas (producto, título y precio en el momento de la compra, cantidad, texto de personalización), gastos de envío, descuento aplicado (código e importe), total, id de la sesión de Stripe (único, para no crear pedidos duplicados), id del pago en Stripe (vacío si un código deja el total a 0 €), notas internas de Laura.
 - **Devoluciones:** pedido, importe, fecha, motivo.
 
 Los precios se guardan en céntimos (enteros).
@@ -99,7 +101,7 @@ Las fotos se suben desde el panel y se guardan en Netlify Blobs. Se sirven redim
 ### Panel `/admin`
 
 - **Acceso:** inicio de sesión con Google. Solo entran las cuentas de una lista configurable que, de momento, tiene `origiinalcreaciones@gmail.com`. Se protegen tanto las páginas como las rutas de API del panel. Propuesta: `nuxt-auth-utils`.
-- **Productos:** listado, crear, editar, ocultar/mostrar y borrar. Subir fotos, reordenarlas y elegir la principal. Editor de descripción visual y sencillo (negrita, cursiva, listas, enlaces), sin HTML a la vista. El HTML se limpia al guardar.
+- **Productos:** listado, crear, editar, ocultar/mostrar y borrar. Subir fotos, reordenarlas, recortarlas, girarlas y elegir la principal. Editor de descripción visual y sencillo (negrita, cursiva, listas, enlaces), sin HTML a la vista. El HTML se limpia al guardar.
 - **Categorías:** crear, renombrar, ordenar y borrar. Al borrar una categoría, se quita de los productos que la tenían; los productos no se borran. En la ficha de producto se eligen sus categorías (ninguna, una o varias).
 - **Pedidos:** listado con filtro por estado y lo más nuevo primero. En el detalle se ve todo lo necesario para preparar y enviar el pedido (líneas con su personalización, dirección, teléfono y email del cliente), se cambia el estado, se añade el número de seguimiento y se escriben notas internas.
 - **Devoluciones:** botón en el pedido para devolver el importe entero o una parte, a través de la API de Stripe. Queda registrada en el pedido.
@@ -126,6 +128,8 @@ Deja de usar Netlify Forms. El formulario envía a un endpoint propio que manda 
 
 ### Migración desde Contentful
 
+**Hecha:** 8 categorías, 29 productos y 54 fotos en producción. El script y las dependencias de Contentful se han borrado. Así se planteó:
+
 Un script que se ejecuta una sola vez y que se puede repetir sin duplicar nada (busca por slug):
 
 - Pasa las categorías y los productos con todos sus campos.
@@ -140,7 +144,7 @@ Después de migrar y comprobar, se quitan Contentful, Snipcart (script, CSS, atr
 
 Los secretos van en variables de entorno de Netlify, y nada secreto en `runtimeConfig.public`: claves de Stripe y secreto del webhook, credenciales OAuth de Google, lista de emails de administradoras, credenciales SMTP y clave de sesión. Habrá un `.env.example` documentado.
 
-El número de WhatsApp sale de los ajustes del panel y se usa en contacto y en el aviso de volumen. Ahora contacto tiene un número de relleno y el aviso de volumen no lleva número.
+El número de WhatsApp sale de los ajustes del panel y se usa en contacto y en el aviso de volumen. Mientras esté vacío, como ahora, los enlaces de WhatsApp no se muestran.
 
 ### Pruebas
 
@@ -156,7 +160,7 @@ El número de WhatsApp sale de los ajustes del panel y se usa en contacto y en e
 
 ## Hasta dónde llega este trabajo
 
-La web actual no está publicada, así que no hace falta una fase de cambio desde Snipcart. Este trabajo termina con **la tienda completa funcionando con Stripe en modo de pruebas** y una **lista de apertura**: claves reales de Stripe y webhook de producción, textos legales y aceptación de condiciones en el pago, regla de envío definitiva, WhatsApp real, dominio y, si lo hay, correo de empresa. La apertura se hace cuando Laura conteste, siguiendo esa lista.
+La web no tenía clientes, así que no hacía falta una fase de cambio desde Snipcart. Este trabajo termina con **la tienda completa funcionando con Stripe en modo de pruebas** y una **lista de apertura**: claves reales de Stripe y webhook de producción, textos legales y aceptación de condiciones en el pago, regla de envío definitiva, WhatsApp real, dominio y, si lo hay, correo de empresa. La apertura se hace cuando Laura conteste, siguiendo esa lista.
 
 ### Textos legales
 
@@ -168,7 +172,7 @@ Propuesta: Google Workspace, con el dominio comprado en cualquier registrador y 
 
 ## Pendiente de Laura
 
-Cada respuesta indica qué parte bloquea. Mientras tanto, el valor por defecto deja avanzar.
+A 24-12-2026 no ha contestado todavía. Cada respuesta indica qué parte bloquea. Mientras tanto, la tienda funciona con el valor por defecto.
 
 | # | Pregunta | Bloquea | Valor por defecto |
 |---|----------|---------|-------------------|
@@ -184,11 +188,24 @@ Cada respuesta indica qué parte bloquea. Mientras tanto, el valor por defecto d
 | 16 | Dominio y WhatsApp | Configuración final | Subdominio de Netlify; WhatsApp pendiente |
 | 17 | ¿Más personas en el panel? | Lista de acceso | Solo `origiinalcreaciones@gmail.com` |
 
-## Qué se puede hacer ya y qué espera
+## Qué está hecho y qué falta
 
-**Ya:** base de datos y modelo, migración de Contentful, fotos en Blobs, tienda pública leyendo de la base de datos, carrito, login con Google, panel de productos y categorías, pago con Stripe en modo de pruebas y regla de envío provisional, webhook y pedidos, panel de pedidos con estados y devoluciones, códigos de descuento, plantillas de textos legales, emails, formulario de contacto propio y retirada de Contentful y Snipcart.
+**Hecho:** base de datos y modelo, migración de Contentful, fotos en Blobs, tienda pública leyendo de la base de datos, carrito, login con Google, panel de productos y categorías, pago con Stripe en modo de pruebas y regla de envío provisional, webhook y pedidos, panel de pedidos con estados y devoluciones, códigos de descuento, ajustes, plantillas de textos legales, emails, formulario de contacto propio y retirada de Contentful y Snipcart.
 
-**Espera a Laura:** regla real de envío y destinos, variantes, personalización extra y stock si los quiere, facturas, revisión y datos de los textos legales, Bizum y PayPal, emails de estado adicionales, dominio y WhatsApp real.
+**Añadido el 24-12-2026, antes de abrir:**
+
+- **Desistimiento en línea** (`/desistimiento`), obligatorio desde el 25-01-2027 (art. 106 bis TRLGDCU, Real Decreto-ley 44/2026). El cliente da su número de pedido, nombre y email, y confirma. Se guarda en `withdrawals`, él recibe el acuse por email y Laura un aviso; se ve en el pedido. Está enlazado en el pie, en las condiciones y en el email de pedido recibido. La web no bloquea por plazo ni por producto personalizado, porque no conoce la fecha de entrega: lo revisa Laura.
+- Condiciones de venta con el desistimiento completo y su modelo de formulario, y sin el enlace a la plataforma europea de litigios, cerrada el 20-07-2025.
+- Web oculta a los buscadores hasta la apertura, página de error propia, imagen al compartir en redes y descripciones de producto para buscadores.
+- Corregido: un pedido que un código dejaba a 0 € se completaba en Stripe, pero no se creaba en la tienda.
+
+**Se puede hacer sin Laura:**
+
+- **Poner en Stripe la URL de condiciones de venta. Mientras falte, no se puede pagar en la web.**
+- Desactivar en Stripe las formas de pago que no se quieran.
+- Pasar lo que queda sin marcar en `docs/apertura.md`.
+
+**Espera a Laura:** regla real de envío y destinos, variantes, personalización extra y stock si los quiere, facturas, revisión y datos de los textos legales, Bizum y PayPal, emails de estado adicionales, dominio, WhatsApp real y cuenta de Stripe con cobros reales.
 
 ## Lo que se deja al constructor
 

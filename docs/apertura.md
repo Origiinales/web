@@ -1,35 +1,37 @@
 # Puesta en marcha y apertura
 
+Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en local, con Stripe en modo de pruebas.
+
 ## 1. Puesta en marcha y comprobaciones
 
 ### Netlify, base de datos y Blobs
 
-- [ ] Crear Netlify Database y Blobs en el sitio de Netlify y enlazar el sitio en local.
+- [x] Crear Netlify Database y Blobs en el sitio de Netlify y enlazar el sitio en local.
 - [ ] Variables de entorno en Netlify (ver `.env.example`), incluida `NUXT_APP_SECRET` (`openssl rand -base64 32`): sin ella, el login del panel da error 500.
 - [ ] Node 26 en Netlify: lo fija `.nvmrc` para la compilación y las funciones. Comprueba que no exista la variable `AWS_LAMBDA_JS_RUNTIME`, que cambiaría la versión de las funciones.
-- [ ] Desplegar y comprobar que las migraciones de `netlify/database/migrations` se aplican, incluido el seed de ajustes.
-- [ ] Con `netlify dev` o desplegado, `/.netlify/images?url=/img/<clave>&w=200` redimensiona una foto real.
+- [x] Desplegar y comprobar que las migraciones de `netlify/database/migrations` se aplican, incluido el seed de ajustes.
+- [x] Con `netlify dev` o desplegado, `/.netlify/images?url=/img/<clave>&w=200` redimensiona una foto real.
 - [ ] Revisar en producción el catálogo migrado de Contentful: textos, precios, categorías y fotos.
 
 ### Stripe
 
 - [ ] Laura crea su cuenta de Stripe con su NIF.
-- [ ] Activar las formas de pago que quiera (tarjeta, y PayPal o Bizum si los quiere).
+- [ ] Elegir las formas de pago: tarjeta, y PayPal o Bizum si Laura los quiere. Ahora salen también Klarna, WeChat Pay, MB WAY, EPS y otras: desactivar las que no quiera.
 - [ ] Desactivar los recibos automáticos de Stripe (los emails los envía la tienda).
-- [ ] Poner la URL de condiciones de venta en Stripe: `/legal/condiciones-de-venta`.
-- [ ] Crear el webhook con los eventos `checkout.session.completed` y `checkout.session.async_payment_succeeded`; en local, `stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to localhost:8888/api/stripe/webhook`.
-- [ ] Pago de prueba (4242 4242 4242 4242): pide dirección y teléfono, muestra la opción de envío y crea un único pedido con sus líneas.
-- [ ] Cancelar el pago vuelve a `/carrito?cancelado=1`.
-- [ ] Un precio manipulado en el localStorage se ignora.
+- [ ] **Urgente: sin esto no se puede pagar.** Poner la URL de condiciones de venta en Stripe (Configuración → Datos públicos de la empresa): `https://web-origiinales.netlify.app/legal/condiciones-de-venta`. A 24-12-2026 falta en el entorno de prueba, y Stripe rechaza todos los pagos, también en la web publicada. Hay que ponerla otra vez en la cuenta real al abrir.
+- [x] Crear el webhook con los eventos `checkout.session.completed` y `checkout.session.async_payment_succeeded`; en local, `stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to localhost:8888/api/stripe/webhook`.
+- [ ] Pago de prueba (4242 4242 4242 4242): pide dirección y teléfono, muestra la opción de envío, pide aceptar las condiciones y crea un único pedido con sus líneas. Probado el 24-12-2026 en local sin la casilla de condiciones; repetir en la web cuando esté puesta la URL.
+- [x] Cancelar el pago vuelve a `/carrito?cancelado=1`.
+- [x] Un precio manipulado en el localStorage se ignora.
 - [ ] Cargar `/pedido/recibido` directamente vacía el carrito.
-- [ ] `stripe events resend` sobre el evento sigue dejando un solo pedido.
-- [ ] POST sin firma al webhook devuelve 400.
+- [x] `stripe events resend` sobre el evento sigue dejando un solo pedido.
+- [x] POST sin firma al webhook devuelve 400.
 - [ ] Pago asíncrono (tipo Bizum): completado sin pagar no crea pedido; `async_payment_succeeded` sí.
-- [ ] Un código del 100 % crea el pedido con el payment intent nulo.
-- [ ] Crear el código `PRUEBA10` (10 %), usarlo en un pago de prueba: el pedido guarda código y descuento y el panel cuenta 1 uso.
-- [ ] Desactivar el código: Stripe lo rechaza en el pago.
-- [ ] Confirmar el código y el texto del error al crear un código duplicado.
-- [ ] Reembolso parcial de 1 € y luego del resto: dos reembolsos en Stripe; un céntimo de más da error y no toca Stripe.
+- [x] Un código del 100 % crea el pedido con el payment intent nulo.
+- [x] Crear el código `PRUEBA10` (10 %), usarlo en un pago de prueba: el pedido guarda código y descuento y el panel cuenta 1 uso.
+- [x] Desactivar el código: Stripe lo rechaza en el pago.
+- [x] Confirmar el código y el texto del error al crear un código duplicado.
+- [x] Reembolso parcial de 1 € y luego del resto: dos reembolsos en Stripe; un céntimo de más da error y no toca Stripe.
 
 ### Google
 
@@ -37,14 +39,15 @@
 - [ ] Crear la contraseña de aplicación para SMTP.
 - [ ] Crear el cliente OAuth en Google Cloud con redirección `http://localhost:8888/auth/google` y la URL de producción `/auth/google`.
 - [ ] La cuenta de la lista entra al panel; otra cuenta da error; cancelar el consentimiento da error.
-- [ ] `curl /api/admin/orders` sin sesión devuelve 401 y `/admin/pedidos` sin sesión redirige a `/admin/login`.
+- [x] `curl /api/admin/orders` sin sesión devuelve 401 y `/admin/pedidos` sin sesión redirige a `/admin/login`.
 - [ ] Una cuenta retirada de la lista ve "Tu cuenta ya no tiene acceso al panel.".
 
 ### Email
 
-- [ ] Un pago de prueba envía 2 emails desde `origiinalcreaciones@gmail.com`.
-- [ ] El email del formulario de contacto responde al cliente (reply-to) y el campo trampa no envía nada.
-- [ ] Pedido a "enviado" con seguimiento: el email sale una vez; guardar de nuevo no envía otro.
+- [x] Desistimiento: un pedido y un email que no coinciden dan error; si coinciden, el cliente recibe el acuse con fecha y hora, Laura recibe el aviso y el pedido lo muestra en el panel.
+- [ ] Un pago de prueba envía 2 emails desde `origiinalcreaciones@gmail.com`. Los dos emails salen (probado en local con un buzón falso); falta verlos llegar desde Gmail.
+- [x] El email del formulario de contacto responde al cliente (reply-to) y el campo trampa no envía nada.
+- [x] Pedido a "enviado" con seguimiento: el email sale una vez; guardar de nuevo no envía otro.
 
 ### Tienda
 
@@ -58,18 +61,19 @@
 - [ ] Borrar una categoría deja sus productos en Todos.
 - [ ] Crear producto con 2 categorías y 3 fotos (una de móvil de más de 6 MB), cambiar la principal, ocultar y mostrar: la tienda lo refleja.
 - [ ] Un `<script>` pegado en el editor no llega a la tienda; el editor Tiptap funciona en móvil.
-- [ ] El código postal 35001 se marca en el pedido.
+- [x] El código postal 35001 se marca en el pedido.
 - [ ] Recorrido completo con `netlify dev`: tienda, carrito, pago de prueba con código de descuento, emails, pedido en el panel, enviado, devolución parcial.
 
 ## 2. Apertura
 
 - [ ] Claves reales de Stripe y webhook de producción (`checkout.session.completed` y `checkout.session.async_payment_succeeded`) en las variables de Netlify.
 - [ ] Textos legales revisados y completados con los datos de Laura (nombre o razón social, NIF, dirección).
-- [ ] Completar el desistimiento en Condiciones de venta: reembolso en 14 días desde el aviso, plazo para devolver el envío y modelo de formulario de desistimiento.
+- [ ] Desistimiento: rellenar en Condiciones de venta la dirección de devolución y quién paga la devolución. Si no se informa de que la paga el cliente, la paga la tienda (art. 108.1 TRLGDCU). El resto del texto, el modelo de formulario y la página `/desistimiento` ya están; la función en línea es obligatoria desde el 25-01-2027 (art. 106 bis, Real Decreto-ley 44/2026).
+- [ ] Quitar de `nuxt.config.ts` la cabecera `X-Robots-Tag: noindex`, que oculta la web a los buscadores hasta la apertura.
 - [ ] Regla de envío definitiva en Ajustes.
 - [ ] WhatsApp real en Ajustes.
 - [ ] Dominio: URLs de OAuth de Google, `NUXT_SITE_URL` y webhook de Stripe actualizados.
 - [ ] Correo de empresa, si lo hay: remitente SMTP, `NUXT_ADMIN_EMAILS`, y registros SPF y DKIM en el DNS.
 - [x] Migrar el catálogo de Contentful a producción y quitar Contentful del proyecto.
-- [ ] Desactivar en Netlify (Database → Access control) el acceso de escritura de los tokens personales a producción.
-- [ ] Dar de baja el espacio de Contentful y la cuenta de Snipcart.
+- [x] Desactivar en Netlify (Database → Access control) el acceso de escritura de los tokens personales a producción.
+- [x] Dar de baja el espacio de Contentful y la cuenta de Snipcart.
