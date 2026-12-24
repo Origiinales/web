@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { asc, eq } from 'drizzle-orm'
-import { refunds } from '../../../db/schema'
+import { refunds, withdrawals } from '../../../db/schema'
 import { getOrder } from '../../../lib/orders'
 import { refundableCents } from '../../../lib/refunds'
 
@@ -12,5 +12,6 @@ export default defineEventHandler(async (event) => {
   const order = await getOrder(db, id)
   if (!order) throw createError({ statusCode: 404, statusMessage: 'Pedido no encontrado.' })
   const orderRefunds = await db.select().from(refunds).where(eq(refunds.orderId, id)).orderBy(asc(refunds.id))
-  return { ...order, refunds: orderRefunds, refundableCents: refundableCents(order.totalCents, orderRefunds) }
+  const orderWithdrawals = await db.select().from(withdrawals).where(eq(withdrawals.orderId, id)).orderBy(asc(withdrawals.id))
+  return { ...order, withdrawals: orderWithdrawals, refunds: orderRefunds, refundableCents: refundableCents(order.totalCents, orderRefunds) }
 })

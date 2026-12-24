@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contactBodySchema, contactEmail, newOrderAdminEmail, orderReceivedEmail, orderShippedEmail } from '../../server/lib/emails'
+import { contactBodySchema, contactEmail, newOrderAdminEmail, orderReceivedEmail, orderShippedEmail, withdrawalAdminEmail, withdrawalReceivedEmail } from '../../server/lib/emails'
 import type { OrderWithLines } from '../../server/lib/orders'
 
 type Line = OrderWithLines['lines'][number]
@@ -35,12 +35,12 @@ const contact = { name: 'Ana', email: 'ana@example.com', eventType: 'Boda', date
 
 describe('emails', () => {
   it('escapes customer text in the order email', () => {
-    const { html } = orderReceivedEmail(order({ lines: [line({ customization: '<b>Ana</b>' })] }))
+    const { html } = orderReceivedEmail(order({ lines: [line({ customization: '<b>Ana</b>' })] }), 'https://x.test')
     expect(html).toContain('&lt;b&gt;Ana&lt;/b&gt;')
     expect(html).not.toContain('<b>Ana</b>')
   })
   it('keeps line breaks in the customization', () => {
-    expect(orderReceivedEmail(order({ lines: [line({ customization: 'Ana y Luis\n14/06/2027' })] })).html).toContain('Ana y Luis<br>14/06/2027')
+    expect(orderReceivedEmail(order({ lines: [line({ customization: 'Ana y Luis\n14/06/2027' })] }), 'https://x.test').html).toContain('Ana y Luis<br>14/06/2027')
   })
   it('escapes the contact message', () => {
     const { html } = contactEmail({ ...contact, message: '<script>x</script>' })
@@ -48,7 +48,7 @@ describe('emails', () => {
     expect(html).not.toContain('<script>')
   })
   it('lists lines with customization, shipping, discount, total and address in the receipt', () => {
-    const { subject, html } = orderReceivedEmail(order({ lines: [line({ customization: 'Luis' })] }))
+    const { subject, html } = orderReceivedEmail(order({ lines: [line({ customization: 'Luis' })] }), 'https://x.test')
     expect(subject).toBe('Hemos recibido tu pedido ORI-00042')
     for (const s of ['Abanico', 'Luis', '10 ×', 'BODA10', 'Calle Mayor 1', '2º B', 'Madrid', '28013', 'Envío', 'Total']) expect(html).toContain(s)
     expect(html).toContain('4,95')
@@ -63,6 +63,18 @@ describe('emails', () => {
     const { subject, html } = newOrderAdminEmail(order(), 'https://x.test/admin/pedidos/42')
     expect(html).toContain('https://x.test/admin/pedidos/42')
     expect(subject).toMatch(/^Pedido nuevo ORI-00042 \(28,95/)
+  })
+  it('links to the withdrawal page in the receipt', () => {
+    expect(orderReceivedEmail(order(), 'https://x.test').html).toContain('https://x.test/desistimiento?pedido=ORI-00042')
+  })
+  it('acknowledges a withdrawal with its content and the time in Spain, escaping customer text', () => {
+    const w = { id: 1, orderId: 42, name: '<b>Ana</b>', details: '', createdAt: new Date('2027-02-01T23:30:00Z') }
+    for (const { subject, html } of [withdrawalReceivedEmail(order(), w), withdrawalAdminEmail(order(), w, 'https://x.test/admin/pedidos/42')]) {
+      expect(subject).toContain('ORI-00042')
+      expect(html).toContain('&lt;b&gt;Ana&lt;/b&gt;')
+      expect(html).toContain('2 de febrero de 2027 a las 0:30')
+      expect(html).toContain('Todo el pedido')
+    }
   })
   it('builds the contact subject and validates the body', () => {
     expect(contactEmail(contact).subject).toBe('Mensaje de Ana desde la web')

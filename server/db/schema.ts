@@ -83,6 +83,14 @@ export const refunds = pgTable('refunds', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
+export const withdrawals = pgTable('withdrawals', {
+  id: serial().primaryKey(),
+  orderId: integer('order_id').notNull().references(() => orders.id),
+  name: text().notNull(),
+  details: text().notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
 export const settings = pgTable('settings', {
   id: integer().primaryKey(),
   shippingCents: integer('shipping_cents').notNull().default(495),

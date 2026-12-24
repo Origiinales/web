@@ -46,18 +46,44 @@ useHead({ title: 'Condiciones de venta | Origiinales' })
           <li>Transportista: <mark class="bg-yellow-200">[RELLENAR: transportista]</mark></li>
           <li>Gastos de envío: <mark class="bg-yellow-200">[RELLENAR: precio de envío]</mark>. Envío gratis a partir del importe indicado en la web (<mark class="bg-yellow-200">[RELLENAR: confirmar importe, ahora desde 50 €]</mark>).</li>
         </ul>
-        <h2>Derecho de desistimiento y devoluciones</h2>
+        <h2 id="desistimiento" class="scroll-mt-24">Derecho de desistimiento y devoluciones</h2>
         <p>
-          Los productos no personalizados se pueden devolver en un plazo de 14 días naturales desde la recepción,
-          sin necesidad de justificación, comunicándolo a <mark class="bg-yellow-200">[RELLENAR: email]</mark>. El producto debe devolverse en buen estado;
-          los costes de devolución corren a cargo de <mark class="bg-yellow-200">[RELLENAR: quién asume el coste de devolución]</mark>. Reembolsaremos el
-          importe por el mismo medio de pago.
+          Tienes derecho a desistir del contrato en un plazo de 14 días naturales sin necesidad de justificación.
+          El plazo termina a los 14 días naturales del día en que tú, o la persona que indiques (distinta del
+          transportista), recibas los productos. Si llegan por separado, cuenta desde que recibas el último.
         </p>
         <p>
           <strong>Excepción:</strong> de acuerdo con el artículo 103.c del Real Decreto Legislativo 1/2007 (TRLGDCU),
           el derecho de desistimiento no se aplica a los productos confeccionados conforme a las especificaciones del
           consumidor o claramente personalizados.
         </p>
+        <h3>Cómo desistir</h3>
+        <p>
+          Puedes hacerlo en línea en <NuxtLink to="/desistimiento">desistir del contrato aquí</NuxtLink>. Si usas esta
+          función, te enviaremos sin demora indebida un acuse de recibo por email, con su contenido y la fecha y hora de
+          presentación. También puedes comunicárnoslo con cualquier declaración inequívoca, por ejemplo un email a
+          <mark class="bg-yellow-200">[RELLENAR: email]</mark>, o con el modelo de formulario de más abajo, que no es obligatorio. Basta con que nos lo comuniques
+          antes de que termine el plazo.
+        </p>
+        <h3>Qué pasa después</h3>
+        <ul>
+          <li>Te devolveremos todo lo que hayas pagado, incluidos los gastos de envío ordinarios, sin demora indebida y como máximo en 14 días naturales desde que nos comuniques el desistimiento. Usaremos el mismo medio de pago y no tendrá ningún coste para ti.</li>
+          <li>Podremos retener el reembolso hasta haber recibido los productos, o hasta que nos presentes una prueba de que los has devuelto, lo que ocurra primero.</li>
+          <li>Debes enviarnos los productos a <mark class="bg-yellow-200">[RELLENAR: dirección de devolución]</mark> sin demora indebida y como máximo en 14 días naturales desde que nos comuniques el desistimiento.</li>
+          <li>El coste directo de la devolución corre a cargo de <mark class="bg-yellow-200">[RELLENAR: quién asume el coste de devolución]</mark>.</li>
+          <li>Solo respondes de la pérdida de valor de los productos si los has manipulado más de lo necesario para comprobar su naturaleza, sus características y su funcionamiento.</li>
+        </ul>
+        <h3>Modelo de formulario de desistimiento</h3>
+        <p>Solo tienes que cumplimentarlo y enviarlo si quieres desistir del contrato.</p>
+        <ul>
+          <li>A la atención de <mark class="bg-yellow-200">[RELLENAR: nombre o razón social, dirección postal y email]</mark>:</li>
+          <li>Por la presente le comunico que desisto de mi contrato de venta del siguiente bien:</li>
+          <li>Pedido el / recibido el:</li>
+          <li>Nombre del consumidor y usuario:</li>
+          <li>Domicilio del consumidor y usuario:</li>
+          <li>Firma del consumidor y usuario (solo si el formulario se presenta en papel):</li>
+          <li>Fecha:</li>
+        </ul>
         <h2>Productos defectuosos o errores</h2>
         <p>
           Si recibes un producto defectuoso o distinto del pedido, escríbenos a <mark class="bg-yellow-200">[RELLENAR: email]</mark> y lo resolveremos.
@@ -65,8 +91,7 @@ useHead({ title: 'Condiciones de venta | Origiinales' })
         </p>
         <h2>Reclamaciones</h2>
         <p>
-          Puedes dirigir tus reclamaciones a <mark class="bg-yellow-200">[RELLENAR: email]</mark>. También puedes acudir a la plataforma europea de
-          resolución de litigios en línea: <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a>.
+          Puedes dirigir tus reclamaciones a <mark class="bg-yellow-200">[RELLENAR: email]</mark>.
         </p>
         <h2>Legislación aplicable</h2>
         <p>Estas condiciones se rigen por la legislación española.</p>

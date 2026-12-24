@@ -30,9 +30,10 @@ export default defineEventHandler(async (event) => {
   const data = orderFromSession(session)
   const order = data && await createOrder(useDb(), data)
   if (order) {
-    const adminUrl = `${useRuntimeConfig().siteUrl}/admin/pedidos/${order.id}`
+    const { siteUrl } = useRuntimeConfig()
+    const adminUrl = `${siteUrl}/admin/pedidos/${order.id}`
     const sends = [
-      async () => sendMail({ to: order.customerEmail, ...orderReceivedEmail(order) }),
+      async () => sendMail({ to: order.customerEmail, ...orderReceivedEmail(order, siteUrl) }),
       async () => sendMail({ to: (await getSettings(useDb())).notifyEmail, ...newOrderAdminEmail(order, adminUrl) }),
     ]
     const results = await Promise.allSettled(sends.map(send => send()))

@@ -3,6 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   nitro: { preset: 'netlify' },
+  // Hidden from search engines until the shop opens; remove at opening (docs/apertura.md)
+  routeRules: { '/**': { headers: { 'X-Robots-Tag': 'noindex' } } },
   devtools: { enabled: true },
   modules: ['@nuxt/eslint', 'nuxt-auth-utils'],
   css: ['~/assets/css/main.css'],

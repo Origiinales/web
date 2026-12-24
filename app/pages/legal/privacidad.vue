@@ -28,6 +28,10 @@ useHead({ title: 'Política de privacidad | Origiinales' })
             <strong>Formulario de contacto:</strong> nombre, email, tipo de evento, fecha y mensaje. Los usamos para
             responder a tu consulta. Base jurídica: tu consentimiento y la aplicación de medidas precontractuales.
           </li>
+          <li>
+            <strong>Desistimiento:</strong> nombre, email, número de pedido y qué devuelves. Los usamos para tramitarlo y
+            enviarte el acuse de recibo. Base jurídica: obligación legal.
+          </li>
         </ul>
         <p>No tomamos decisiones automatizadas ni elaboramos perfiles con tus datos.</p>
         <h2>Encargados del tratamiento</h2>

@@ -78,6 +78,7 @@
             <li v-for="link in links" :key="link.to">
               <NuxtLink :to="link.to" class="hover:text-brand-gold-ink transition-colors">{{ link.text }}</NuxtLink>
             </li>
+            <li><NuxtLink to="/desistimiento" class="hover:text-brand-gold-ink transition-colors">Desistir del contrato aquí</NuxtLink></li>
           </ul>
           <ul class="md:col-span-4 space-y-2">
             <li><a href="mailto:origiinalcreaciones@gmail.com" class="hover:text-brand-gold-ink transition-colors break-all">origiinalcreaciones@gmail.com</a></li>

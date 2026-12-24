@@ -28,7 +28,7 @@ export function orderFromSession(session: Stripe.Checkout.Session): NewOrderWith
   const paymentIntentId = (typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id) ?? null
   const shipping = session.collected_information?.shipping_details
   const items = session.line_items
-  const missingPaymentIntent = session.payment_status === 'paid' && !paymentIntentId
+  const missingPaymentIntent = session.payment_status === 'paid' && session.amount_total !== 0 && !paymentIntentId
   if (!email || missingPaymentIntent || !shipping || !items || items.has_more) {
     throw new Error(`Paid checkout session ${session.id} is missing order data`)
   }
