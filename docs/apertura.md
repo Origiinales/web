@@ -9,10 +9,23 @@ Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en loca
 - [x] Crear Netlify Database y Blobs en el sitio de Netlify y enlazar el sitio en local.
 - [ ] Variables de entorno en Netlify (ver `.env.example`), incluida `NUXT_APP_SECRET` (`openssl rand -base64 32`): sin ella, el login del panel da error 500.
 - [ ] Node 26 en Netlify: lo fija `.nvmrc` para la compilación y las funciones. Comprueba que no exista la variable `AWS_LAMBDA_JS_RUNTIME`, que cambiaría la versión de las funciones.
-- [x] Desplegar y comprobar que las migraciones de `netlify/database/migrations` se aplican, incluido el seed de ajustes.
+- [x] Desplegar y comprobar que las migraciones se aplican, incluido el seed de ajustes.
 - [x] Con `netlify dev` o desplegado, `/.netlify/images?url=/img/<clave>&w=200` redimensiona una foto real.
 - [ ] Desplegado, las fotos se siguen viendo, `/img/..%5Csite:product-images` da 404 y el sexto mensaje de contacto seguido desde la misma conexión da el aviso de demasiados intentos.
 - [ ] Revisar en producción el catálogo migrado de Contentful: textos, precios, categorías y fotos.
+
+### Pasar la base de datos a Neon
+
+Hacerlo antes de fusionar la rama `neon-database`, en este orden.
+
+- [x] Crear en Neon dos proyectos gratuitos, `origiinales` y `origiinales-dev`, en **AWS US East 2 (Ohio)**, la región de las funciones de Netlify. La región no se puede cambiar después.
+- [x] En los dos, fijar el tamaño máximo de cómputo en 0,25 CU: así los 100 CU-horas gratis dan 400 horas al mes.
+- [ ] En Netlify, crear `NUXT_DATABASE_URL` con un valor por contexto: `origiinales` en Production y `origiinales-dev` en Deploy Previews y Branch deploys. Usar la clave de conexión directa (sin "Connection pooling"). Nunca un único valor para todos: las vistas previas aplicarían sus migraciones en producción.
+- [x] Poner la de `origiinales-dev` en `.env`.
+- [x] Crear las tablas y copiar catálogo y ajustes a los dos proyectos (24-12-2026, comprobado que son idénticos). Los pedidos de prueba no se copiaron. No editar el catálogo en el panel hasta publicar: esos cambios se quedarían en la base de datos antigua.
+- [ ] En la vista previa de la PR: se ven el catálogo y las fotos, y se puede guardar un cambio en el panel. No borrar fotos ahí: el almacén es el mismo que el de producción.
+- [ ] Fusionar y comprobar lo mismo en la web publicada.
+- [ ] Unos días después, borrar la base de datos de Netlify (Data & Storage → Database). No se puede deshacer.
 
 ### Stripe
 
@@ -70,7 +83,8 @@ Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en loca
 
 - [ ] Claves reales de Stripe y webhook de producción (`checkout.session.completed` y `checkout.session.async_payment_succeeded`) en las variables de Netlify.
 - [ ] Repetir en la cuenta real de Stripe lo configurado en la de pruebas: URL de condiciones de venta, formas de pago, recibos automáticos desactivados y códigos de descuento (se guardan en Stripe, así que los de prueba no pasan).
-- [ ] Vaciar los pedidos de prueba de la base de datos de producción, después de poner las claves reales y antes del primer pedido real: tablas `orders`, `order_lines`, `refunds`, `withdrawals` y `unsent_emails`, reiniciando la numeración para que el primero sea ORI-00001. No tocar catálogo ni ajustes. Comprobar antes que no haya ningún pedido real, y volver a dar acceso de escritura en Netlify solo mientras se hace.
+- [ ] Vaciar los pedidos de prueba de la base de datos de producción, después de poner las claves reales y antes del primer pedido real: tablas `orders`, `order_lines`, `refunds`, `withdrawals` y `unsent_emails`, reiniciando la numeración para que el primero sea ORI-00001. No tocar catálogo ni ajustes. Comprobar antes que no haya ningún pedido real. Se hace en el SQL Editor de Neon, proyecto `origiinales`.
+- [ ] Decidir cómo se hacen las copias de seguridad de los pedidos: el plan gratuito de Neon solo permite volver atrás 6 horas. Nunca en el repositorio ni en artefactos de GitHub Actions: es público y los pedidos tienen datos de clientes.
 - [ ] Textos legales revisados y completados con los datos de Laura (nombre o razón social, NIF, dirección).
 - [x] Privacidad: decir que se guarda la IP de quien usa contacto, desistimiento o pago para limitar los intentos. Caduca en una hora y se borra con el siguiente envío.
 - [ ] Desistimiento: rellenar en Condiciones de venta la dirección de devolución y quién paga la devolución. Si no se informa de que la paga el cliente, la paga la tienda (art. 108.1 TRLGDCU). El resto del texto, el modelo de formulario y la página `/desistimiento` ya están; la función en línea es obligatoria desde el 25-01-2027 (art. 106 bis, Real Decreto-ley 44/2026).

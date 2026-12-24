@@ -28,6 +28,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     siteUrl: '',
+    databaseUrl: '',
     adminEmails: '',
     stripeSecretKey: '',
     stripeWebhookSecret: '',

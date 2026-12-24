@@ -10,11 +10,12 @@
     "test": "vitest run",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@netlify/blobs": "^11.1.15",
-    "@netlify/database": "^2.0.6",
     "@nuxt/eslint": "1.17.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
@@ -27,6 +28,7 @@
     "nodemailer": "^10.6.10",
     "nuxt": "^4.7.1",
     "nuxt-auth-utils": "^0.6.5",
+    "pg": "^8.23.1",
     "sanitize-html": "^2.19.0",
     "stripe": "^23.4.0",
     "tailwindcss": "^4.3.5",
