@@ -12,7 +12,7 @@ Tienda online de productos personalizados para eventos. Nuxt 4 + Tailwind 4 + Ty
 
 ## Arrancar en local
 
-Requiere Node 24 o superior (ver `.nvmrc`), pnpm y [Netlify CLI](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/) (`pnpm add -g netlify-cli`). No hace falta enlazar el sitio ni iniciar sesión en Netlify.
+Requiere Node 26 o superior (ver `.nvmrc`), pnpm y [Netlify CLI](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/) (`pnpm add -g netlify-cli`). No hace falta enlazar el sitio ni iniciar sesión en Netlify.
 
 ```bash
 pnpm install
