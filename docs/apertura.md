@@ -18,21 +18,11 @@ Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en loca
 
 Hacerlo antes de fusionar la rama `neon-database`, en este orden.
 
-- [ ] Crear en Neon dos proyectos gratuitos, `origiinales` y `origiinales-dev`, en **AWS US East 2 (Ohio)**, la región de las funciones de Netlify. La región no se puede cambiar después.
-- [ ] En los dos, fijar el tamaño máximo de cómputo en 0,25 CU: así los 100 CU-horas gratis dan 400 horas al mes.
+- [x] Crear en Neon dos proyectos gratuitos, `origiinales` y `origiinales-dev`, en **AWS US East 2 (Ohio)**, la región de las funciones de Netlify. La región no se puede cambiar después.
+- [x] En los dos, fijar el tamaño máximo de cómputo en 0,25 CU: así los 100 CU-horas gratis dan 400 horas al mes.
 - [ ] En Netlify, crear `NUXT_DATABASE_URL` con un valor por contexto: `origiinales` en Production y `origiinales-dev` en Deploy Previews y Branch deploys. Usar la clave de conexión directa (sin "Connection pooling"). Nunca un único valor para todos: las vistas previas aplicarían sus migraciones en producción.
-- [ ] Poner la de `origiinales-dev` en `.env`.
-- [ ] Crear las tablas y copiar catálogo y ajustes, una vez por proyecto. Los pedidos de prueba no se copian. No editar el catálogo en el panel hasta publicar.
-
-  ```bash
-  read -rs NETLIFY_DB_URL      # pegar la de producción de Netlify (Database → Manage branches)
-  read -rs NUXT_DATABASE_URL   # pegar la del proyecto de Neon
-  export NETLIFY_DB_URL NUXT_DATABASE_URL
-  pnpm db:migrate
-  docker run --rm -e NETLIFY_DB_URL postgres:18 sh -c 'pg_dump "$NETLIFY_DB_URL" --data-only -t categories -t products -t product_categories -t product_images -t settings' > /tmp/catalogo.sql &&
-    (echo 'TRUNCATE settings;'; cat /tmp/catalogo.sql) | docker run --rm -i -e NUXT_DATABASE_URL postgres:18 sh -c 'psql "$NUXT_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction'
-  ```
-
+- [x] Poner la de `origiinales-dev` en `.env`.
+- [x] Crear las tablas y copiar catálogo y ajustes a los dos proyectos (24-12-2026, comprobado que son idénticos). Los pedidos de prueba no se copiaron. No editar el catálogo en el panel hasta publicar: esos cambios se quedarían en la base de datos antigua.
 - [ ] En la vista previa de la PR: se ven el catálogo y las fotos, y se puede guardar un cambio en el panel. No borrar fotos ahí: el almacén es el mismo que el de producción.
 - [ ] Fusionar y comprobar lo mismo en la web publicada.
 - [ ] Unos días después, borrar la base de datos de Netlify (Data & Storage → Database). No se puede deshacer.
