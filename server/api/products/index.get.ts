@@ -1,3 +1,1 @@
-import { listVisibleProducts } from '../../lib/catalog'
-
-export default defineEventHandler(() => listVisibleProducts(useDb()))
+export default defineEventHandler(async () => (await usePublicStore()).products)

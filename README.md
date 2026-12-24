@@ -52,6 +52,10 @@ pnpm build
 
 Tras cambiar `server/db/schema.ts`, `pnpm db:generate`. El build de Netlify las aplica con `pnpm db:migrate`, en `origiinales` al publicar y en `origiinales-dev` en las vistas previas: no hacer push ni migrate a mano en producción. El seed de `settings` está añadido a mano en la migración inicial; los seeds nuevos también van a mano.
 
+## Copia del catálogo
+
+La tienda lee productos, categorías y ajustes de una copia en Netlify Blobs, para que las visitas no enciendan Neon. Cada despliegue tiene la suya. Se renueva al guardar en el panel y, como mucho, cada 24 horas: un cambio hecho a mano en Neon puede tardar ese tiempo en verse. El panel y el pago leen siempre la base de datos. En local no se usa.
+
 ## Dar acceso al panel a otra cuenta
 
 Añadir su email de Google a `NUXT_ADMIN_EMAILS` (separados por comas) en las variables de entorno de Netlify y volver a desplegar.
