@@ -23,7 +23,7 @@ Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en loca
 - [ ] Pago de prueba (4242 4242 4242 4242): pide dirección y teléfono, muestra la opción de envío, pide aceptar las condiciones y crea un único pedido con sus líneas. Probado el 24-12-2026 en local sin la casilla de condiciones; repetir en la web cuando esté puesta la URL.
 - [x] Cancelar el pago vuelve a `/carrito?cancelado=1`.
 - [x] Un precio manipulado en el localStorage se ignora.
-- [ ] Cargar `/pedido/recibido` directamente vacía el carrito.
+- [x] Cargar `/pedido/recibido` directamente vacía el carrito.
 - [x] `stripe events resend` sobre el evento sigue dejando un solo pedido.
 - [x] POST sin firma al webhook devuelve 400.
 - [ ] Pago asíncrono (tipo Bizum): completado sin pagar no crea pedido; `async_payment_succeeded` sí.
@@ -40,7 +40,7 @@ Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en loca
 - [ ] Crear el cliente OAuth en Google Cloud con redirección `http://localhost:8888/auth/google` y la URL de producción `/auth/google`.
 - [ ] La cuenta de la lista entra al panel; otra cuenta da error; cancelar el consentimiento da error.
 - [x] `curl /api/admin/orders` sin sesión devuelve 401 y `/admin/pedidos` sin sesión redirige a `/admin/login`.
-- [ ] Una cuenta retirada de la lista ve "Tu cuenta ya no tiene acceso al panel.".
+- [x] Una cuenta retirada de la lista ve "Tu cuenta ya no tiene acceso al panel.".
 
 ### Email
 
@@ -51,16 +51,16 @@ Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en loca
 
 ### Tienda
 
-- [ ] `/tienda`: lista, filtros y búsqueda con los datos migrados; un producto oculto da 404; galería y enlaces de WhatsApp correctos.
-- [ ] Carrito: líneas iguales se fusionan, el mínimo se aplica entre líneas, recargar conserva el carrito, el contador del encabezado cuenta bien y al llegar al máximo el botón se desactiva con aviso.
-- [ ] Las 4 páginas legales abren con los huecos resaltados; la descripción de producto y las páginas legales se ven bien con la tipografía.
+- [x] `/tienda`: lista, filtros y búsqueda con los datos migrados; un producto oculto da 404; galería y enlaces de WhatsApp correctos.
+- [x] Carrito: líneas iguales se fusionan, el mínimo se aplica entre líneas, recargar conserva el carrito, el contador del encabezado cuenta bien y al llegar al máximo el botón se desactiva con aviso.
+- [x] Las 4 páginas legales abren con los huecos resaltados; la descripción de producto y las páginas legales se ven bien con la tipografía.
 
 ### Panel
 
-- [ ] Umbral de 60 € en Ajustes: ficha y carrito dicen "desde 60,00 €".
-- [ ] Borrar una categoría deja sus productos en Todos.
-- [ ] Crear producto con 2 categorías y 3 fotos (una de móvil de más de 6 MB), cambiar la principal, ocultar y mostrar: la tienda lo refleja.
-- [ ] Un `<script>` pegado en el editor no llega a la tienda; el editor Tiptap funciona en móvil.
+- [x] Umbral de 60 € en Ajustes: la ficha dice "desde 60,00 €"; el carrito cobra el envío por debajo y dice cuánto falta, y al llegar lo deja gratis y explica por qué.
+- [x] Borrar una categoría deja sus productos en Todos.
+- [x] Crear producto con 2 categorías y 3 fotos (una de móvil de más de 6 MB), cambiar la principal, ocultar y mostrar: la tienda lo refleja.
+- [x] Un `<script>` pegado en el editor no llega a la tienda; el editor Tiptap funciona en móvil.
 - [x] El código postal 35001 se marca en el pedido.
 - [ ] Recorrido completo con `netlify dev`: tienda, carrito, pago de prueba con código de descuento, emails, pedido en el panel, enviado, devolución parcial.
 
