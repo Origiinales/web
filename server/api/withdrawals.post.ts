@@ -4,10 +4,14 @@ import { getSettings } from '../lib/settings'
 
 export default defineEventHandler(async (event) => {
   const input = await readValidatedBody(event, withdrawalBodySchema.parse)
+  await limitByIp(event, 'withdrawal', 10)
   const db = useDb()
   const result = await createWithdrawal(db, input)
   if (!result) {
     throw createError({ statusCode: 422, statusMessage: 'No encontramos ningún pedido con ese número y ese email. Los tienes en el email de confirmación del pedido.' })
+  }
+  if (result === 'limited') {
+    throw createError({ statusCode: 429, statusMessage: 'Hoy ya hemos registrado varios desistimientos de este pedido. Si necesitas cambiar algo, escríbenos por email.' })
   }
 
   const { order, withdrawal } = result

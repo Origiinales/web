@@ -91,6 +91,12 @@ export const withdrawals = pgTable('withdrawals', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
+export const rateLimits = pgTable('rate_limits', {
+  key: text().primaryKey(),
+  hits: integer().notNull().default(1),
+  resetAt: timestamp('reset_at', { withTimezone: true }).notNull(),
+})
+
 export const settings = pgTable('settings', {
   id: integer().primaryKey(),
   shippingCents: integer('shipping_cents').notNull().default(495),

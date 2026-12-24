@@ -11,6 +11,7 @@ Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en loca
 - [ ] Node 26 en Netlify: lo fija `.nvmrc` para la compilación y las funciones. Comprueba que no exista la variable `AWS_LAMBDA_JS_RUNTIME`, que cambiaría la versión de las funciones.
 - [x] Desplegar y comprobar que las migraciones de `netlify/database/migrations` se aplican, incluido el seed de ajustes.
 - [x] Con `netlify dev` o desplegado, `/.netlify/images?url=/img/<clave>&w=200` redimensiona una foto real.
+- [ ] Desplegado, las fotos se siguen viendo, `/img/..%5Csite:product-images` da 404 y el sexto mensaje de contacto seguido desde la misma conexión da el aviso de demasiados intentos.
 - [ ] Revisar en producción el catálogo migrado de Contentful: textos, precios, categorías y fotos.
 
 ### Stripe
@@ -70,6 +71,7 @@ Las casillas marcadas el 24-12-2026 se comprobaron en la web publicada o en loca
 - [ ] Repetir en la cuenta real de Stripe lo configurado en la de pruebas: URL de condiciones de venta, formas de pago, recibos automáticos desactivados y códigos de descuento (se guardan en Stripe, así que los de prueba no pasan).
 - [ ] Vaciar los pedidos de prueba de la base de datos de producción, después de poner las claves reales y antes del primer pedido real: tablas `orders`, `order_lines`, `refunds` y `withdrawals`, reiniciando la numeración para que el primero sea ORI-00001. No tocar catálogo ni ajustes. Comprobar antes que no haya ningún pedido real, y volver a dar acceso de escritura en Netlify solo mientras se hace.
 - [ ] Textos legales revisados y completados con los datos de Laura (nombre o razón social, NIF, dirección).
+- [ ] Privacidad: decir que se guarda la IP de quien usa contacto, desistimiento o pago para limitar los intentos. Caduca en una hora y se borra con el siguiente envío.
 - [ ] Desistimiento: rellenar en Condiciones de venta la dirección de devolución y quién paga la devolución. Si no se informa de que la paga el cliente, la paga la tienda (art. 108.1 TRLGDCU). El resto del texto, el modelo de formulario y la página `/desistimiento` ya están; la función en línea es obligatoria desde el 25-01-2027 (art. 106 bis, Real Decreto-ley 44/2026).
 - [ ] Quitar de `nuxt.config.ts` la cabecera `X-Robots-Tag: noindex`, que oculta la web a los buscadores hasta la apertura.
 - [ ] Regla de envío definitiva en Ajustes.

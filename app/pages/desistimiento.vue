@@ -23,7 +23,7 @@ async function confirmWithdrawal() {
     const { statusCode } = e as { statusCode?: number }
     errorMessage.value = statusCode === 400
       ? 'Revisa los datos e inténtalo de nuevo.'
-      : (statusCode === 422 && serverMessage(e)) || 'No hemos podido registrar tu desistimiento. Inténtalo de nuevo o escríbenos por email.'
+      : ((statusCode === 422 || statusCode === 429) && serverMessage(e)) || 'No hemos podido registrar tu desistimiento. Inténtalo de nuevo o escríbenos por email.'
     step.value = 'form'
   }
   finally {

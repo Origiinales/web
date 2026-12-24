@@ -39,7 +39,7 @@ async function pay() {
   } catch (e) {
     const found = (e as { data?: { data?: { problems?: CartProblem[] } } }).data?.data?.problems
     if (found) serverProblems.value = found
-    else checkoutError.value = 'No hemos podido iniciar el pago. Inténtalo de nuevo.'
+    else checkoutError.value = ((e as { statusCode?: number }).statusCode === 429 && serverMessage(e)) || 'No hemos podido iniciar el pago. Inténtalo de nuevo.'
     paying.value = false
   }
 }
