@@ -30,8 +30,18 @@ export async function readImage(key: string): Promise<{ data: ArrayBuffer; conte
   // The Blobs client resolves `..\` and `#` in the key, which would leave the store
   if (!/^\d+\/[\w-]+$/.test(key)) return null
   const blob = await getStore(IMAGE_STORE).getWithMetadata(key, { type: 'arrayBuffer' })
-  if (!blob) return null
+  if (!blob) return import.meta.dev ? copyPublishedImage(key) : null
   return { data: blob.data, contentType: String(blob.metadata.contentType ?? 'application/octet-stream') }
+}
+
+// The local catalogue comes from Neon, but its photos only exist in the published site
+async function copyPublishedImage(key: string): Promise<{ data: ArrayBuffer; contentType: string } | null> {
+  const res = await fetch(`https://web-origiinales.netlify.app/img/${key}`)
+  if (!res.ok) return null
+  const data = await res.arrayBuffer()
+  const contentType = res.headers.get('content-type') ?? 'application/octet-stream'
+  await getStore(IMAGE_STORE).set(key, data, { metadata: { contentType } })
+  return { data, contentType }
 }
 
 export async function deleteImages(keys: string[]): Promise<void> {

@@ -23,7 +23,7 @@ netlify dev --offline                     # http://localhost:8888
 
 Abre siempre `http://localhost:8888`, no el puerto 3000 de Nuxt. `pnpm dev` arranca solo Nuxt, sin las fotos ni el CDN de imágenes de Netlify.
 
-`NUXT_DATABASE_URL` en `.env` apunta siempre a `origiinales-dev`, nunca a producción. Esa base de datos la comparten local y las vistas previas. `netlify dev` usa un almacén de fotos local, así que las fotos subidas en la web no se ven en local. Cada vez que haya migraciones nuevas, vuelve a ejecutar `pnpm db:migrate`.
+`NUXT_DATABASE_URL` en `.env` apunta siempre a `origiinales-dev`, nunca a producción. Esa base de datos la comparten local y las vistas previas. `netlify dev` usa un almacén de fotos local; las que faltan se copian de la web publicada la primera vez que se ven. Cada vez que haya migraciones nuevas, vuelve a ejecutar `pnpm db:migrate`.
 
 Qué hace falta en `.env` para cada parte:
 
