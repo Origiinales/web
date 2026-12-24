@@ -23,11 +23,11 @@ if (!product.value) {
   throw createError({ statusCode: 404, statusMessage: 'Producto no encontrado' })
 }
 
-useHead({
+const mainImage = product.value.images[0]
+useSeoMeta({
   title: `${product.value.title} - Origiinales`,
-  meta: [
-    { name: 'description', content: product.value.title }
-  ]
+  description: metaDescription(product.value.descriptionHtml) || product.value.title,
+  ...(mainImage ? { ogImage: `${useRequestURL().origin}${imageUrl(mainImage, 1200)}` } : {}),
 })
 
 // ─── Galería ───────────────────────────────────────────────────────────────
