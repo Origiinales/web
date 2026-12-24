@@ -4,7 +4,7 @@ Tienda online de productos personalizados para eventos. Nuxt 4 + Tailwind 4 + Ty
 
 ## Arquitectura
 
-- **Catálogo y pedidos**: Netlify Database (Postgres) con Drizzle.
+- **Catálogo y pedidos**: Neon (Postgres) con Drizzle. Dos proyectos: `origiinales` (producción) y `origiinales-dev` (local y vistas previas de las PR).
 - **Fotos**: Netlify Blobs, servidas con Netlify Image CDN.
 - **Pago**: Stripe Checkout; los pedidos se crean desde el webhook.
 - **Panel `/admin`**: login con Google (nuxt-auth-utils), productos, categorías, pedidos, devoluciones, descuentos y ajustes.
@@ -12,18 +12,18 @@ Tienda online de productos personalizados para eventos. Nuxt 4 + Tailwind 4 + Ty
 
 ## Arrancar en local
 
-Requiere Node 26 o superior (ver `.nvmrc`), pnpm y [Netlify CLI](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/) (`pnpm add -g netlify-cli`). No hace falta enlazar el sitio ni iniciar sesión en Netlify.
+Requiere Node 26 o superior (ver `.nvmrc`), pnpm y [Netlify CLI](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/) (`pnpm add -g netlify-cli`). No hace falta enlazar el sitio ni iniciar sesión en Netlify, pero sí la clave de conexión del proyecto `origiinales-dev` de Neon.
 
 ```bash
 pnpm install
 cp .env.example .env                      # rellenar las variables
+pnpm db:migrate                           # crea o actualiza las tablas en origiinales-dev
 netlify dev --offline                     # http://localhost:8888
-netlify database migrations apply         # en otra terminal, con netlify dev arrancado
 ```
 
-Abre siempre `http://localhost:8888`, no el puerto 3000 de Nuxt. `pnpm dev` arranca solo Nuxt, sin la base de datos, las fotos ni el CDN de imágenes de Netlify.
+Abre siempre `http://localhost:8888`, no el puerto 3000 de Nuxt. `pnpm dev` arranca solo Nuxt, sin las fotos ni el CDN de imágenes de Netlify.
 
-`netlify dev` levanta una base de datos Postgres local y un almacén de fotos local, separados de producción. La base de datos empieza vacía, solo con los ajustes por defecto. Cada vez que haya migraciones nuevas, vuelve a ejecutar `netlify database migrations apply`. Para borrar la base de datos local y empezar de cero, ejecuta `netlify database reset`.
+`NUXT_DATABASE_URL` en `.env` apunta siempre a `origiinales-dev`, nunca a producción. Esa base de datos la comparten local y las vistas previas. `netlify dev` usa un almacén de fotos local, así que las fotos subidas en la web no se ven en local. Cada vez que haya migraciones nuevas, vuelve a ejecutar `pnpm db:migrate`.
 
 Qué hace falta en `.env` para cada parte:
 
@@ -50,7 +50,7 @@ pnpm build
 
 ## Migraciones de base de datos
 
-Tras cambiar `server/db/schema.ts`, `pnpm db:generate`. Netlify aplica las migraciones al desplegar: no hacer push ni migrate a mano. El seed de `settings` está añadido a mano en la migración inicial; los seeds nuevos también van a mano.
+Tras cambiar `server/db/schema.ts`, `pnpm db:generate`. El build de Netlify las aplica con `pnpm db:migrate`, en `origiinales` al publicar y en `origiinales-dev` en las vistas previas: no hacer push ni migrate a mano en producción. El seed de `settings` está añadido a mano en la migración inicial; los seeds nuevos también van a mano.
 
 ## Dar acceso al panel a otra cuenta
 

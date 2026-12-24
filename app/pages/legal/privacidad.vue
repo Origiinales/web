@@ -43,7 +43,8 @@ useHead({ title: 'Política de privacidad | Origiinales' })
         <p>Para prestar el servicio compartimos los datos estrictamente necesarios con:</p>
         <ul>
           <li><strong>Stripe</strong>: procesa los pagos con tarjeta. Los datos de la tarjeta los recibe Stripe directamente y nunca pasan por esta web.</li>
-          <li><strong>Netlify</strong>: alojamiento de la web, base de datos y ficheros.</li>
+          <li><strong>Netlify</strong>: alojamiento de la web y ficheros.</li>
+          <li><strong>Neon</strong>: base de datos de la tienda, incluidos los pedidos, alojada en Estados Unidos.</li>
           <li><strong>Google</strong> (Gmail): envío de los emails de pedidos y de contacto, desde origiinalcreaciones@gmail.com.</li>
         </ul>
         <p>
