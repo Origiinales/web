@@ -51,6 +51,13 @@ onMounted(() => window.addEventListener('pageshow', resetPaying))
 onUnmounted(() => window.removeEventListener('pageshow', resetPaying))
 
 const shipping = computed(() => (settings.value ? shippingCents(subtotalCents.value, settings.value) : 0))
+const shippingNote = computed(() => {
+  if (!settings.value?.shippingCents || !settings.value.freeShippingThresholdCents) return ''
+  const threshold = settings.value.freeShippingThresholdCents
+  return shipping.value === 0
+    ? `Envío gratis porque tu pedido llega a ${formatPrice(threshold)}.`
+    : `Te faltan ${formatPrice(threshold - subtotalCents.value)} para el envío gratis, desde ${formatPrice(threshold)}.`
+})
 </script>
 
 <template>
@@ -142,6 +149,7 @@ const shipping = computed(() => (settings.value ? shippingCents(subtotalCents.va
             <dt>Total</dt><dd>{{ formatPrice(subtotalCents + shipping) }}</dd>
           </div>
         </dl>
+        <p v-if="shippingNote" class="mt-3 text-base" role="status">{{ shippingNote }}</p>
         <p class="mt-3 text-base text-brand-soft">El envío final y los descuentos se calculan en el pago.</p>
 
         <button
