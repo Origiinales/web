@@ -32,6 +32,11 @@ useHead({ title: 'Política de privacidad | Origiinales' })
             <strong>Desistimiento:</strong> nombre, email, número de pedido y qué devuelves. Los usamos para tramitarlo y
             enviarte el acuse de recibo. Base jurídica: obligación legal.
           </li>
+          <li>
+            <strong>Dirección IP:</strong> la guardamos cuando envías el formulario de contacto o el de desistimiento, o
+            inicias un pago. La usamos solo para limitar los intentos seguidos y evitar abusos. Base jurídica: nuestro
+            interés legítimo en proteger la web.
+          </li>
         </ul>
         <p>No tomamos decisiones automatizadas ni elaboramos perfiles con tus datos.</p>
         <h2>Encargados del tratamiento</h2>
@@ -49,6 +54,7 @@ useHead({ title: 'Política de privacidad | Origiinales' })
         <p>
           Conservamos los datos de los pedidos durante el tiempo exigido por la normativa fiscal y mercantil
           (<mark class="bg-yellow-200">[RELLENAR: plazo de conservación]</mark>). Los mensajes de contacto, mientras sean necesarios para atender tu consulta.
+          La dirección IP deja de usarse al cabo de una hora y se borra con el siguiente envío o pago que se inicie en la web.
         </p>
         <h2>Tus derechos</h2>
         <p>
