@@ -56,6 +56,17 @@ Tras cambiar `server/db/schema.ts`, `pnpm db:generate`. El build de Netlify las 
 
 La tienda lee productos, categorías y ajustes de una copia en Netlify Blobs, para que las visitas no enciendan Neon. Cada despliegue tiene la suya. Se renueva al guardar en el panel y, como mucho, cada 24 horas: un cambio hecho a mano en Neon puede tardar ese tiempo en verse. El panel y el pago leen siempre la base de datos. En local no se usa.
 
+## Copias de seguridad
+
+Cada noche a las 3:00 UTC, `netlify/functions/backup.ts` guarda toda la base de datos de producción en el almacén privado `backups` de Netlify Blobs, con la fecha como clave. Se conservan 30 días. Contienen datos de clientes: no subirlas al repositorio, que es público. En Netlify, Logs & metrics → Functions → `backup` muestra las ejecuciones y permite lanzar una a mano.
+
+Para restaurar una:
+
+1. Descargarla: `netlify blobs:get backups 2026-12-25 --output copia.json`, con el sitio enlazado, o desde Blobs en el panel de Netlify.
+2. Crear un proyecto vacío en Neon y aplicar las migraciones con `NUXT_DATABASE_URL` apuntando a él: `pnpm db:migrate`.
+3. En su SQL Editor, `create table backup as select $copia$ ...contenido del fichero... $copia$::json as data;`, después el contenido de `server/db/restore.sql` y, por último, `drop table backup;`.
+4. Cambiar `NUXT_DATABASE_URL` en Netlify (Production) y volver a desplegar.
+
 ## Dar acceso al panel a otra cuenta
 
 Añadir su email de Google a `NUXT_ADMIN_EMAILS` (separados por comas) en las variables de entorno de Netlify y volver a desplegar.
