@@ -1,8 +1,9 @@
 <script setup lang="ts">
 useHead({ title: 'Pedido recibido - Origiinales' })
 
-const { clear } = useCart()
-onMounted(clear)
+const route = useRoute()
+const { finishPayment } = useCart()
+onMounted(() => finishPayment(route.query.session_id))
 </script>
 
 <template>

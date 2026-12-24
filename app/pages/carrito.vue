@@ -4,7 +4,7 @@ import { computed } from 'vue'
 useHead({ title: 'Carrito - Origiinales' })
 
 const route = useRoute()
-const { lines, subtotalCents, setQuantity, remove } = useCart()
+const { lines, subtotalCents, setQuantity, remove, startPayment } = useCart()
 const paying = ref(false)
 const serverProblems = ref<CartProblem[]>([])
 const checkoutError = ref('')
@@ -31,10 +31,11 @@ async function pay() {
   serverProblems.value = []
   checkoutError.value = ''
   try {
-    const { url } = await $fetch<{ url: string }>('/api/checkout', {
+    const { url, sessionId } = await $fetch<{ url: string, sessionId: string }>('/api/checkout', {
       method: 'POST',
       body: { lines: lines.value.map(({ productId, quantity, customization }) => ({ productId, quantity, customization })) },
     })
+    startPayment(sessionId)
     await navigateTo(url, { external: true })
   } catch (e) {
     const found = (e as { data?: { data?: { problems?: CartProblem[] } } }).data?.data?.problems

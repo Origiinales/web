@@ -37,7 +37,7 @@ Hacerlo antes de fusionar la rama `neon-database`, en este orden.
 - [ ] Pago de prueba (4242 4242 4242 4242): pide dirección y teléfono, muestra la opción de envío, pide aceptar las condiciones y crea un único pedido con sus líneas. Probado el 24-12-2026 en local sin la casilla de condiciones; repetir en la web cuando esté puesta la URL.
 - [x] Cancelar el pago vuelve a `/carrito?cancelado=1`.
 - [x] Un precio manipulado en el localStorage se ignora.
-- [x] Cargar `/pedido/recibido` directamente vacía el carrito.
+- [ ] Tras un pago de prueba, `/pedido/recibido` vacía el carrito; cargar esa página directamente no lo vacía.
 - [x] `stripe events resend` sobre el evento sigue dejando un solo pedido.
 - [x] POST sin firma al webhook devuelve 400.
 - [ ] Pago asíncrono (tipo Bizum): completado sin pagar no crea pedido; `async_payment_succeeded` sí.
@@ -58,7 +58,7 @@ Hacerlo antes de fusionar la rama `neon-database`, en este orden.
 
 ### Email
 
-- [x] Desistimiento: un pedido y un email que no coinciden dan error; si coinciden, el cliente recibe el acuse con fecha y hora, Laura recibe el aviso y el pedido lo muestra en el panel.
+- [ ] Desistimiento: el enlace del email de confirmación rellena el número completo (`ORI-00001-XXXXXXXX`). Sin los 8 caracteres del final, o con otro email, da error; si coinciden, el cliente recibe el acuse con fecha y hora, Laura recibe el aviso y el pedido lo muestra en el panel.
 - [ ] Un pago de prueba envía 2 emails desde `origiinalcreaciones@gmail.com`. Los dos emails salen (probado en local con un buzón falso); falta verlos llegar desde Gmail.
 - [ ] Si falla el envío de un email de pedido (por ejemplo, con `NUXT_SMTP_PASS` mal puesta en local), la lista lo marca y el pedido deja reintentarlo o cancelarlo.
 - [x] El email del formulario de contacto responde al cliente (reply-to) y el campo trampa no envía nada.
@@ -86,7 +86,7 @@ Hacerlo antes de fusionar la rama `neon-database`, en este orden.
 - [ ] Vaciar los pedidos de prueba de la base de datos de producción, después de poner las claves reales y antes del primer pedido real: tablas `orders`, `order_lines`, `refunds`, `withdrawals` y `unsent_emails`, reiniciando la numeración para que el primero sea ORI-00001. No tocar catálogo ni ajustes. Comprobar antes que no haya ningún pedido real. Se hace en el SQL Editor de Neon, proyecto `origiinales`.
 - [ ] Decidir cómo se hacen las copias de seguridad de los pedidos: el plan gratuito de Neon solo permite volver atrás 6 horas. Nunca en el repositorio ni en artefactos de GitHub Actions: es público y los pedidos tienen datos de clientes.
 - [ ] Textos legales revisados y completados con los datos de Laura (nombre o razón social, NIF, dirección).
-- [x] Privacidad: decir que se guarda la IP de quien usa contacto, desistimiento o pago para limitar los intentos. Caduca en una hora y se borra con el siguiente envío.
+- [x] Privacidad: decir que se guarda la IP de quien usa contacto, desistimiento o pago para limitar los intentos. Caduca en una hora (un día la del formulario de contacto) y se borra con el siguiente envío.
 - [ ] Desistimiento: rellenar en Condiciones de venta la dirección de devolución y quién paga la devolución. Si no se informa de que la paga el cliente, la paga la tienda (art. 108.1 TRLGDCU). El resto del texto, el modelo de formulario y la página `/desistimiento` ya están; la función en línea es obligatoria desde el 25-01-2027 (art. 106 bis, Real Decreto-ley 44/2026).
 - [ ] Quitar de `nuxt.config.ts` la cabecera `X-Robots-Tag: noindex`, que oculta la web a los buscadores hasta la apertura.
 - [ ] Regla de envío definitiva en Ajustes.

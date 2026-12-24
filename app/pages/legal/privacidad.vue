@@ -55,7 +55,7 @@ useHead({ title: 'Política de privacidad | Origiinales' })
         <p>
           Conservamos los datos de los pedidos durante el tiempo exigido por la normativa fiscal y mercantil
           (<mark class="bg-yellow-200">[RELLENAR: plazo de conservación]</mark>). Los mensajes de contacto, mientras sean necesarios para atender tu consulta.
-          La dirección IP deja de usarse al cabo de una hora y se borra con el siguiente envío o pago que se inicie en la web.
+          La dirección IP deja de usarse al cabo de una hora (un día si es del formulario de contacto) y se borra con el siguiente envío o pago que se inicie en la web.
         </p>
         <h2>Tus derechos</h2>
         <p>
