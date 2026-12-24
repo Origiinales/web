@@ -15,6 +15,6 @@ onMounted(() => finishPayment(route.query.session_id))
       </p>
       <NuxtLink to="/tienda" class="mt-9 inline-flex items-center h-13 px-8 rounded-full bg-brand-dark text-white text-lg hover:bg-black transition">Volver a la tienda</NuxtLink>
     </div>
-    <img src="/logo_sin_fondo.png" alt="" width="754" height="754" class="md:col-span-5 w-full max-w-sm justify-self-center mix-blend-multiply">
+    <img :src="'/.netlify/images?url=/logo_sin_fondo.png&w=754'" alt="" width="754" height="754" class="md:col-span-5 w-full max-w-sm justify-self-center mix-blend-multiply">
   </div>
 </template>
