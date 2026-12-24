@@ -1,3 +1,6 @@
 [build]
   command = "pnpm run build && pnpm db:migrate"
   publish = "dist"
+  # Exit 0 skips the deploy (15 credits) when only docs or tests changed.
+  # Equal refs mean a deploy started by hand, e.g. after changing a variable: always build it.
+  ignore = "[ $CACHED_COMMIT_REF != $COMMIT_REF ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':!docs' ':!test' ':!.github' ':!*.md'"
