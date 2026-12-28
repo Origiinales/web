@@ -64,6 +64,7 @@ export type DiscountGateway = {
   }
   promotionCodes: {
     create(params: Stripe.PromotionCodeCreateParams): Promise<{ id: string }>
+    retrieve(id: string): Promise<{ promotion: { coupon: string | { id: string } | null } }>
     update(id: string, params: { active: boolean }): Promise<unknown>
   }
 }
@@ -78,10 +79,22 @@ function stripeFailure(e: unknown, action: string): DiscountError {
   return new DiscountError(502, `Stripe no ha podido ${action}. Inténtalo de nuevo.`)
 }
 
-export async function listDiscounts(stripe: Stripe): Promise<DiscountView[]> {
+function existingCodeFailure(e: unknown, action: string): DiscountError {
+  const err = e as StripeLikeError
+  if (err.type === 'StripeInvalidRequestError' && err.code === 'resource_missing') {
+    return new DiscountError(404, 'Código no encontrado.')
+  }
+  return stripeFailure(e, action)
+}
+
+// Stripe keeps listing a promotion code after its coupon is deleted
+const isDeleted = (pc: Stripe.PromotionCode) =>
+  typeof pc.promotion.coupon === 'object' && !!pc.promotion.coupon && 'deleted' in pc.promotion.coupon
+
+export async function listDiscounts(stripe: Pick<Stripe, 'promotionCodes'>): Promise<DiscountView[]> {
   try {
     const list = await stripe.promotionCodes.list({ limit: 100, expand: ['data.promotion.coupon'] })
-    return list.data.map(toDiscountView)
+    return list.data.filter(pc => !isDeleted(pc)).map(toDiscountView)
   } catch (e) {
     throw stripeFailure(e, 'cargar los códigos')
   }
@@ -111,10 +124,17 @@ export async function setDiscountActive(stripe: DiscountGateway, id: string, act
   try {
     await stripe.promotionCodes.update(id, { active })
   } catch (e) {
-    const err = e as StripeLikeError
-    if (err.type === 'StripeInvalidRequestError' && err.code === 'resource_missing') {
-      throw new DiscountError(404, 'Código no encontrado.')
-    }
-    throw stripeFailure(e, 'actualizar el código')
+    throw existingCodeFailure(e, 'actualizar el código')
+  }
+}
+
+// Stripe cannot delete promotion codes; deleting the coupon disables the code for good and frees its name
+export async function deleteDiscount(stripe: DiscountGateway, id: string): Promise<void> {
+  try {
+    const { coupon } = (await stripe.promotionCodes.retrieve(id)).promotion
+    if (!coupon) throw new DiscountError(404, 'Código no encontrado.')
+    await stripe.coupons.del(typeof coupon === 'string' ? coupon : coupon.id)
+  } catch (e) {
+    throw e instanceof DiscountError ? e : existingCodeFailure(e, 'borrar el código')
   }
 }

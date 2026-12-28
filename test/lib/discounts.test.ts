@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type Stripe from 'stripe'
-import { createDiscount, DiscountError, discountInputSchema, setDiscountActive, toDiscountView, toStripeParams } from '../../server/lib/discounts'
+import { createDiscount, deleteDiscount, DiscountError, discountInputSchema, listDiscounts, setDiscountActive, toDiscountView, toStripeParams } from '../../server/lib/discounts'
 
 const valid = { code: 'boda10', kind: 'percent', value: 10 }
 const input = (o = {}) => discountInputSchema.parse({ ...valid, ...o })
@@ -21,7 +21,8 @@ function stub() {
   const couponDel = vi.fn(async () => ({}))
   const promoCreate = vi.fn(async () => ({ id: 'promo_1' }))
   const promoUpdate = vi.fn(async () => ({}))
-  return { couponCreate, couponDel, promoCreate, promoUpdate, stripe: { coupons: { create: couponCreate, del: couponDel }, promotionCodes: { create: promoCreate, update: promoUpdate } } }
+  const promoRetrieve = vi.fn(async () => ({ promotion: { coupon: 'co_1' } }))
+  return { couponCreate, couponDel, promoCreate, promoUpdate, promoRetrieve, stripe: { coupons: { create: couponCreate, del: couponDel }, promotionCodes: { create: promoCreate, update: promoUpdate, retrieve: promoRetrieve } } }
 }
 
 describe('discount params', () => {
@@ -114,5 +115,27 @@ describe('setDiscountActive', () => {
     const s = stub()
     s.promoUpdate.mockRejectedValueOnce(Object.assign(new Error('x'), { type: 'StripeInvalidRequestError', code: 'resource_missing' }))
     await expect(setDiscountActive(s.stripe, 'promo_x', true)).rejects.toMatchObject({ statusCode: 404 })
+  })
+})
+
+describe('deleteDiscount', () => {
+  it('deletes the coupon behind the code', async () => {
+    const s = stub()
+    await deleteDiscount(s.stripe, 'promo_1')
+    expect(s.promoRetrieve).toHaveBeenCalledWith('promo_1')
+    expect(s.couponDel).toHaveBeenCalledWith('co_1')
+  })
+  it('maps an already deleted code to 404', async () => {
+    const s = stub()
+    s.couponDel.mockRejectedValueOnce(Object.assign(new Error('x'), { type: 'StripeInvalidRequestError', code: 'resource_missing' }))
+    await expect(deleteDiscount(s.stripe, 'promo_1')).rejects.toMatchObject({ statusCode: 404 })
+  })
+})
+
+describe('listDiscounts', () => {
+  it('hides the codes whose coupon was deleted', async () => {
+    const deleted = { ...promotionCodeFixture, id: 'promo_2', active: false, promotion: { type: 'coupon', coupon: { id: 'co_2', object: 'coupon', deleted: true } } }
+    const stripe = { promotionCodes: { list: async () => ({ data: [promotionCodeFixture, deleted] }) } } as unknown as Stripe
+    expect((await listDiscounts(stripe)).map(d => d.id)).toEqual(['promo_1'])
   })
 })

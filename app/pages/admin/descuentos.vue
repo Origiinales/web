@@ -6,7 +6,7 @@ type Discount = {
   timesRedeemed: number, maxRedemptions: number | null, expiresAt: string | null, minimumCents: number | null
 }
 
-const call = $fetch as (url: string, opts: { method: string, body: object }) => Promise<unknown>
+const call = $fetch as (url: string, opts: { method: string, body?: object }) => Promise<unknown>
 const { data: items, refresh, error: loadError } = await useFetch<Discount[]>('/api/admin/discounts')
 
 const message = ref('')
@@ -49,6 +49,17 @@ async function toggle(d: Discount, box: HTMLInputElement) {
     await call(`/api/admin/discounts/${d.id}`, { method: 'PATCH', body: { active: !d.active } })
   } catch (e) {
     box.checked = d.active
+    fail(e)
+  }
+  await refresh()
+}
+
+async function remove(d: Discount) {
+  if (!confirm(`Se borrará el código ${d.code} y no se podrá recuperar. Los pedidos que lo usaron se conservan.`)) return
+  message.value = ''
+  try {
+    await call(`/api/admin/discounts/${d.id}`, { method: 'DELETE' })
+  } catch (e) {
     fail(e)
   }
   await refresh()
@@ -111,10 +122,13 @@ async function toggle(d: Discount, box: HTMLInputElement) {
               <template v-if="d.minimumCents"> · Mínimo: {{ formatPrice(d.minimumCents) }}</template>
             </p>
           </div>
-          <label class="flex items-center gap-2 text-base cursor-pointer">
-            <input type="checkbox" role="switch" class="size-5 cursor-pointer" :checked="d.active" @change="toggle(d, $event.target as HTMLInputElement)">
-            {{ d.active ? 'Activo' : 'Inactivo' }}
-          </label>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2 text-base cursor-pointer">
+              <input type="checkbox" role="switch" class="size-5 cursor-pointer" :checked="d.active" @change="toggle(d, $event.target as HTMLInputElement)">
+              {{ d.active ? 'Activo' : 'Inactivo' }}
+            </label>
+            <button type="button" class="adm-btn-quiet underline underline-offset-4" :aria-label="`Borrar ${d.code}`" @click="remove(d)">Borrar</button>
+          </div>
         </li>
         <li v-if="items && !items.length" class="text-brand-soft">Aún no hay códigos.</li>
       </ul>
