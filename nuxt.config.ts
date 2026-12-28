@@ -2,7 +2,8 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
-  nitro: { preset: 'netlify' },
+  // Netlify's Node cannot require() ES modules, which sanitize-html does with htmlparser2, so it is bundled
+  nitro: { preset: 'netlify', externals: { inline: ['sanitize-html'] } },
   // Hidden from search engines until the shop opens; remove at opening (docs/apertura.md)
   routeRules: { '/**': { headers: { 'X-Robots-Tag': 'noindex' } } },
   devtools: { enabled: true },
